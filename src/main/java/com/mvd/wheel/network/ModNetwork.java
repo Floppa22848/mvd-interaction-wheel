@@ -14,47 +14,27 @@ public class ModNetwork {
 
     public static void register() {
         int id = 0;
-        CHANNEL.registerMessage(id++, RequestWheelDataPacket.class,
-                RequestWheelDataPacket::encode, RequestWheelDataPacket::decode,
-                RequestWheelDataPacket::handle);
-        CHANNEL.registerMessage(id++, WheelDataPacket.class,
-                WheelDataPacket::encode, WheelDataPacket::decode,
-                WheelDataPacket::handle);
-        CHANNEL.registerMessage(id++, SaveDocumentPacket.class,
-                SaveDocumentPacket::encode, SaveDocumentPacket::decode,
-                SaveDocumentPacket::handle);
-        CHANNEL.registerMessage(id++, TabletAuthPacket.class,
-                TabletAuthPacket::encode, TabletAuthPacket::decode,
-                TabletAuthPacket::handle);
-        CHANNEL.registerMessage(id++, TabletAuthResultPacket.class,
-                TabletAuthResultPacket::encode, TabletAuthResultPacket::decode,
-                TabletAuthResultPacket::handle);
-        CHANNEL.registerMessage(id++, SaveDraftPacket.class,
-                SaveDraftPacket::encode, SaveDraftPacket::decode,
-                SaveDraftPacket::handle);
-        CHANNEL.registerMessage(id++, FinePacket.class,
-                FinePacket::encode, FinePacket::decode,
-                FinePacket::handle);
-        CHANNEL.registerMessage(id++, RequestDocViewPacket.class,
-                RequestDocViewPacket::encode, RequestDocViewPacket::decode,
-                RequestDocViewPacket::handle);
-        CHANNEL.registerMessage(id++, DocConsentPacket.class,
-                DocConsentPacket::encode, DocConsentPacket::decode,
-                DocConsentPacket::handle);
-        CHANNEL.registerMessage(id++, DocConsentResponsePacket.class,
-                DocConsentResponsePacket::encode, DocConsentResponsePacket::decode,
-                DocConsentResponsePacket::handle);
-        CHANNEL.registerMessage(id++, DocViewResultPacket.class,
-                DocViewResultPacket::encode, DocViewResultPacket::decode,
-                DocViewResultPacket::handle);
-        CHANNEL.registerMessage(id++, WantedListRequestPacket.class,
-                WantedListRequestPacket::encode, WantedListRequestPacket::decode,
-                WantedListRequestPacket::handle);
-        CHANNEL.registerMessage(id++, WantedListPacket.class,
-                WantedListPacket::encode, WantedListPacket::decode,
-                WantedListPacket::handle);
-        CHANNEL.registerMessage(id++, WantedActionPacket.class,
-                WantedActionPacket::encode, WantedActionPacket::decode,
-                WantedActionPacket::handle);
+        CHANNEL.registerMessage(id++, RequestWheelDataPacket.class, RequestWheelDataPacket::encode, RequestWheelDataPacket::decode, RequestWheelDataPacket::handle);
+        CHANNEL.registerMessage(id++, WheelDataPacket.class, WheelDataPacket::encode, WheelDataPacket::decode, WheelDataPacket::handle);
+        CHANNEL.registerMessage(id++, SaveDocumentPacket.class, SaveDocumentPacket::encode, SaveDocumentPacket::decode, SaveDocumentPacket::handle);
+        CHANNEL.registerMessage(id++, TabletAuthPacket.class, TabletAuthPacket::encode, TabletAuthPacket::decode, TabletAuthPacket::handle);
+        CHANNEL.registerMessage(id++, TabletAuthResultPacket.class, TabletAuthResultPacket::encode, TabletAuthResultPacket::decode, TabletAuthResultPacket::handle);
+        CHANNEL.registerMessage(id++, SaveDraftPacket.class, SaveDraftPacket::encode, SaveDraftPacket::decode, SaveDraftPacket::handle);
+        CHANNEL.registerMessage(id++, FinePacket.class, FinePacket::encode, FinePacket::decode, FinePacket::handle);
+        CHANNEL.registerMessage(id++, RequestDocViewPacket.class, RequestDocViewPacket::encode, RequestDocViewPacket::decode, RequestDocViewPacket::handle);
+        CHANNEL.registerMessage(id++, DocConsentPacket.class, DocConsentPacket::encode, DocConsentPacket::decode, DocConsentPacket::handle);
+        CHANNEL.registerMessage(id++, DocConsentResponsePacket.class, DocConsentResponsePacket::encode, DocConsentResponsePacket::decode, DocConsentResponsePacket::handle);
+        CHANNEL.registerMessage(id++, DocViewResultPacket.class, DocViewResultPacket::encode, DocViewResultPacket::decode, DocViewResultPacket::handle);
+        CHANNEL.registerMessage(id++, WantedListRequestPacket.class, WantedListRequestPacket::encode, WantedListRequestPacket::decode, WantedListRequestPacket::handle);
+        CHANNEL.registerMessage(id++, WantedListPacket.class, WantedListPacket::encode, WantedListPacket::decode, WantedListPacket::handle);
+        CHANNEL.registerMessage(id++, WantedActionPacket.class, WantedActionPacket::encode, WantedActionPacket::decode, WantedActionPacket::handle);
+        CHANNEL.registerMessage(id++, AnnulDocumentPacket.class, AnnulDocumentPacket::encode, AnnulDocumentPacket::decode, AnnulDocumentPacket::handle);
+        CHANNEL.registerMessage(id++, HistoryRequestPacket.class, HistoryRequestPacket::encode, HistoryRequestPacket::decode, HistoryRequestPacket::handle);
+        CHANNEL.registerMessage(id++, HistoryPacket.class, HistoryPacket::encode, HistoryPacket::decode, HistoryPacket::handle);
+        CHANNEL.registerMessage(id++, PrintFinesPacket.class, PrintFinesPacket::encode, PrintFinesPacket::decode, PrintFinesPacket::handle);
+        CHANNEL.registerMessage(id++, BasicTabletAuthPacket.class, BasicTabletAuthPacket::encode, BasicTabletAuthPacket::decode, BasicTabletAuthPacket::handle);
+        CHANNEL.registerMessage(id++, BasicTabletAuthResultPacket.class, BasicTabletAuthResultPacket::encode, BasicTabletAuthResultPacket::decode, BasicTabletAuthResultPacket::handle);
+        CHANNEL.registerMessage(id++, BasicPlayersRequestPacket.class, BasicPlayersRequestPacket::encode, BasicPlayersRequestPacket::decode, BasicPlayersRequestPacket::handle);
+        CHANNEL.registerMessage(id++, BasicPlayersListPacket.class, BasicPlayersListPacket::encode, BasicPlayersListPacket::decode, BasicPlayersListPacket::handle);
     }
 }

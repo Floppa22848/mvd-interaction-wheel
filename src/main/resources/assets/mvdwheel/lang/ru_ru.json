@@ -1,7 +1,9 @@
 {
   "key.mvdwheel.wheel": "Колесо взаимодействий",
   "category.mvdwheel": "MVD",
-  "item.mvdwheel.mvd_tablet": "КПК МВД",
+  "item.mvdwheel.mvd_tablet": "База данных правительственного уровня",
+  "item.mvdwheel.mvd_basic_tablet": "Базовый КПК",
+  "item.mvdwheel.printed_fine": "Распечатанный штраф",
   "mvdwheel.wheel.title": "Документы игрока",
   "mvdwheel.doc.passport": "Паспорт",
   "mvdwheel.doc.license": "Водительское удостоверение",
@@ -19,9 +21,8 @@
   "mvdwheel.license.categories": "Категории",
   "mvdwheel.tablet.register": "Регистрация КПК",
   "mvdwheel.tablet.password": "Пароль",
-  "mvdwheel.tablet.enter": "Войти / Зарегистрировать",
+  "mvdwheel.tablet.enter": "Войти",
   "mvdwheel.tablet.players": "Игроки",
   "mvdwheel.tablet.save": "Сохранить",
-  "mvdwheel.tablet.overwrite": "Перезаписать?",
   "mvdwheel.tablet.accessdenied": "Доступ запрещён"
 }

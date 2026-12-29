@@ -1,9 +1,12 @@
 package com.mvd.wheel.network;
 
 import com.mvd.wheel.capability.ModCapabilities;
+import com.mvd.wheel.capability.PlayerDocuments;
 import com.mvd.wheel.utils.DocValidator;
+import com.mvd.wheel.world.MvdWorldData;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.network.NetworkEvent;
 import net.minecraftforge.network.PacketDistributor;
@@ -17,28 +20,24 @@ public class SaveDocumentPacket {
     private final CompoundTag data;
 
     public SaveDocumentPacket(UUID target, int docType, CompoundTag data) {
-        this.target = target;
-        this.docType = docType;
-        this.data = data;
+        this.target = target; this.docType = docType; this.data = data;
     }
-
     public static void encode(SaveDocumentPacket p, FriendlyByteBuf buf) {
-        buf.writeUUID(p.target);
-        buf.writeInt(p.docType);
-        buf.writeNbt(p.data);
+        buf.writeUUID(p.target); buf.writeInt(p.docType); buf.writeNbt(p.data);
     }
-
     public static SaveDocumentPacket decode(FriendlyByteBuf buf) {
         return new SaveDocumentPacket(buf.readUUID(), buf.readInt(), buf.readNbt());
     }
-
+    private static String title(int t) {
+        return switch (t) { case 0 -> "Паспорт"; case 1 -> "Права"; case 2 -> "Лицензия на оружие"; case 3 -> "Удостоверение Гос. Служащего"; default -> "Документ"; };
+    }
+    private static String tagName(int t) {
+        return switch (t) { case 0 -> "Passport"; case 1 -> "License"; case 2 -> "WeaponLicense"; case 3 -> "GovId"; default -> "Passport"; };
+    }
     public static void handle(SaveDocumentPacket p, Supplier<NetworkEvent.Context> ctx) {
         ctx.get().enqueueWork(() -> {
             ServerPlayer sender = ctx.get().getSender();
             if (sender == null) return;
-            ServerPlayer target = sender.server.getPlayerList().getPlayer(p.target);
-            if (target == null) return;
-
             String error = switch (p.docType) {
                 case 0 -> DocValidator.validatePassport(p.data);
                 case 1 -> DocValidator.validateLicense(p.data);
@@ -46,20 +45,24 @@ public class SaveDocumentPacket {
                 case 3 -> DocValidator.validateGovId(p.data);
                 default -> "Неизвестный документ";
             };
-            if (error != null) {
-                ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> sender),
-                        new TabletAuthResultPacket(false, error, null, null));
-                return;
-            }
+            if (error != null) { sender.sendSystemMessage(Component.literal("§cОшибка: " + error)); return; }
 
-            target.getCapability(ModCapabilities.PLAYER_DOCS).ifPresent(docs -> {
-                if (p.docType == 0) { docs.setPassport(p.data); docs.setDraftPassport(new CompoundTag()); }
-                if (p.docType == 1) { docs.setLicense(p.data); docs.setDraftLicense(new CompoundTag()); }
-                if (p.docType == 2) { docs.setWeaponLicense(p.data); docs.setDraftWeapon(new CompoundTag()); }
-                if (p.docType == 3) { docs.setGovId(p.data); docs.setDraftGovId(new CompoundTag()); }
-                ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> sender),
-                        new WheelDataPacket(p.target, docs.serializeNBT()));
-            });
+            MvdWorldData wd = MvdWorldData.get(sender.server);
+            ServerPlayer online = sender.server.getPlayerList().getPlayer(p.target);
+            String targetName = online != null ? online.getName().getString() : wd.getKnownName(p.target);
+            if (targetName == null) targetName = "Неизвестно";
+
+            p.data.remove("Annulled");
+            p.data.remove("AnnulReason");
+            CompoundTag docs = wd.getDocs(p.target);
+            if (docs.isEmpty()) docs = new PlayerDocuments().serializeNBT();
+            docs.put(tagName(p.docType), p.data.copy());
+            wd.setDocs(p.target, docs);
+            wd.addKnownPlayer(p.target, targetName);
+            if (online != null) online.getCapability(ModCapabilities.PLAYER_DOCS).ifPresent(d -> d.deserializeNBT(docs));
+            wd.addHistory(sender.getName().getString(), sender.getUUID(), targetName, p.target, "DOC_SAVE", title(p.docType));
+            sender.sendSystemMessage(Component.literal("§aДокумент сохранён для " + targetName));
+            ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> sender), new WheelDataPacket(p.target, docs));
         });
         ctx.get().setPacketHandled(true);
     }

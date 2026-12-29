@@ -5,12 +5,18 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.saveddata.SavedData;
 
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.UUID;
 
 public class MvdWorldData extends SavedData {
+    private static final DateTimeFormatter FMT = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm");
     private UUID owner;
     private String passwordHash;
     private ListTag wanted = new ListTag();
+    private ListTag knownPlayers = new ListTag();
+    private CompoundTag allDocs = new CompoundTag();
+    private ListTag history = new ListTag();
 
     public static MvdWorldData get(MinecraftServer server) {
         return server.overworld().getDataStorage().computeIfAbsent(
@@ -22,6 +28,9 @@ public class MvdWorldData extends SavedData {
         if (tag.hasUUID("Owner")) data.owner = tag.getUUID("Owner");
         data.passwordHash = tag.getString("PasswordHash");
         data.wanted = tag.getList("Wanted", 10);
+        data.knownPlayers = tag.getList("KnownPlayers", 10);
+        data.allDocs = tag.getCompound("AllDocs");
+        data.history = tag.getList("History", 10);
         return data;
     }
 
@@ -30,6 +39,9 @@ public class MvdWorldData extends SavedData {
         if (owner != null) tag.putUUID("Owner", owner);
         if (passwordHash != null) tag.putString("PasswordHash", passwordHash);
         tag.put("Wanted", wanted);
+        tag.put("KnownPlayers", knownPlayers);
+        tag.put("AllDocs", allDocs);
+        tag.put("History", history);
         return tag;
     }
 
@@ -60,9 +72,7 @@ public class MvdWorldData extends SavedData {
     public String getWantedReason(UUID id) {
         for (int i = 0; i < wanted.size(); i++) {
             CompoundTag t = wanted.getCompound(i);
-            if (t.hasUUID("UUID") && t.getUUID("UUID").equals(id)) {
-                return t.getString("Reason");
-            }
+            if (t.hasUUID("UUID") && t.getUUID("UUID").equals(id)) return t.getString("Reason");
         }
         return null;
     }
@@ -88,11 +98,57 @@ public class MvdWorldData extends SavedData {
         boolean removed = false;
         for (int i = wanted.size() - 1; i >= 0; i--) {
             CompoundTag t = wanted.getCompound(i);
-            if (t.hasUUID("UUID") && t.getUUID("UUID").equals(id)) {
-                wanted.remove(i);
-                removed = true;
-            }
+            if (t.hasUUID("UUID") && t.getUUID("UUID").equals(id)) { wanted.remove(i); removed = true; }
         }
         return removed;
+    }
+
+    public ListTag getKnownPlayers() { return knownPlayers; }
+
+    public void addKnownPlayer(UUID id, String name) {
+        if (id == null || name == null || name.isEmpty()) return;
+        for (int i = 0; i < knownPlayers.size(); i++) {
+            CompoundTag t = knownPlayers.getCompound(i);
+            if (t.hasUUID("UUID") && t.getUUID("UUID").equals(id)) {
+                if (!name.equals(t.getString("Name"))) { t.putString("Name", name); knownPlayers.set(i, t); setDirty(); }
+                return;
+            }
+        }
+        CompoundTag t = new CompoundTag();
+        t.putUUID("UUID", id); t.putString("Name", name);
+        knownPlayers.add(t); setDirty();
+    }
+
+    public String getKnownName(UUID id) {
+        for (int i = 0; i < knownPlayers.size(); i++) {
+            CompoundTag t = knownPlayers.getCompound(i);
+            if (t.hasUUID("UUID") && t.getUUID("UUID").equals(id)) return t.getString("Name");
+        }
+        return null;
+    }
+
+    public CompoundTag getDocs(UUID id) {
+        return allDocs.getCompound(id.toString()).copy();
+    }
+
+    public void setDocs(UUID id, CompoundTag docs) {
+        allDocs.put(id.toString(), docs == null ? new CompoundTag() : docs.copy());
+        setDirty();
+    }
+
+    public ListTag getHistory() { return history; }
+
+    public void addHistory(String actorName, UUID actorUuid, String targetName, UUID targetUuid, String action, String details) {
+        CompoundTag t = new CompoundTag();
+        t.putLong("Time", System.currentTimeMillis());
+        t.putString("Date", LocalDateTime.now().format(FMT));
+        t.putString("ActorName", actorName == null ? "" : actorName);
+        if (actorUuid != null) t.putUUID("ActorUUID", actorUuid);
+        t.putString("TargetName", targetName == null ? "" : targetName);
+        if (targetUuid != null) t.putUUID("TargetUUID", targetUuid);
+        t.putString("Action", action == null ? "" : action);
+        t.putString("Details", details == null ? "" : details);
+        history.add(t);
+        setDirty();
     }
 }

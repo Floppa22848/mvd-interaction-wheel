@@ -1,8 +1,10 @@
 package com.mvd.wheel.capability;
 
 import com.mvd.wheel.MvdWheelMod;
+import com.mvd.wheel.world.MvdWorldData;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.common.capabilities.Capability;
@@ -35,6 +37,29 @@ public class CapabilityEvents {
                 )
         );
         event.getOriginal().invalidateCaps();
+    }
+
+    @SubscribeEvent
+    public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
+        if (event.getEntity() instanceof ServerPlayer sp) {
+            MvdWorldData wd = MvdWorldData.get(sp.server);
+            wd.addKnownPlayer(sp.getUUID(), sp.getName().getString());
+            CompoundTag stored = wd.getDocs(sp.getUUID());
+            if (!stored.isEmpty()) {
+                sp.getCapability(ModCapabilities.PLAYER_DOCS).ifPresent(d -> d.deserializeNBT(stored));
+            } else {
+                sp.getCapability(ModCapabilities.PLAYER_DOCS).ifPresent(d -> wd.setDocs(sp.getUUID(), d.serializeNBT()));
+            }
+        }
+    }
+
+    @SubscribeEvent
+    public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
+        if (event.getEntity() instanceof ServerPlayer sp) {
+            MvdWorldData wd = MvdWorldData.get(sp.server);
+            wd.addKnownPlayer(sp.getUUID(), sp.getName().getString());
+            sp.getCapability(ModCapabilities.PLAYER_DOCS).ifPresent(d -> wd.setDocs(sp.getUUID(), d.serializeNBT()));
+        }
     }
 
     private static class Provider implements ICapabilityProvider, INBTSerializable<CompoundTag> {

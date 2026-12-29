@@ -1,13 +1,18 @@
 package com.mvd.wheel.network;
+
 import com.mvd.wheel.world.MvdWorldData;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.network.NetworkEvent;
 import net.minecraftforge.network.PacketDistributor;
+
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.function.Supplier;
+
 public class TabletAuthPacket {
     private final String password;
     public TabletAuthPacket(String password) { this.password = password; }
@@ -15,8 +20,7 @@ public class TabletAuthPacket {
     public static TabletAuthPacket decode(FriendlyByteBuf buf) { return new TabletAuthPacket(buf.readUtf(64)); }
     public static void handle(TabletAuthPacket p, Supplier<NetworkEvent.Context> ctx) {
         ctx.get().enqueueWork(() -> {
-            ServerPlayer sender = ctx.get().getSender();
-            if (sender == null) return;
+            ServerPlayer sender = ctx.get().getSender(); if (sender == null) return;
             if (p.password.length() < 4) {
                 ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> sender), new TabletAuthResultPacket(false, "Пароль минимум 4 символа", new ArrayList<>(), new ArrayList<>()));
                 return;
@@ -27,11 +31,18 @@ public class TabletAuthPacket {
                 ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> sender), new TabletAuthResultPacket(false, "Доступ запрещён", new ArrayList<>(), new ArrayList<>()));
                 return;
             }
-            List<UUID> uuids = new ArrayList<>();
-            List<String> names = new ArrayList<>();
+            Map<UUID, String> map = new LinkedHashMap<>();
             for (ServerPlayer sp : sender.server.getPlayerList().getPlayers()) {
-                uuids.add(sp.getUUID()); names.add(sp.getName().getString());
+                map.put(sp.getUUID(), sp.getName().getString());
+                data.addKnownPlayer(sp.getUUID(), sp.getName().getString());
             }
+            for (int i = 0; i < data.getKnownPlayers().size(); i++) {
+                var t = data.getKnownPlayers().getCompound(i);
+                if (t.hasUUID("UUID")) map.putIfAbsent(t.getUUID("UUID"), t.getString("Name"));
+            }
+            data.addKnownPlayer(sender.getUUID(), sender.getName().getString());
+            List<UUID> uuids = new ArrayList<>(map.keySet());
+            List<String> names = new ArrayList<>(map.values());
             ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> sender), new TabletAuthResultPacket(true, "OK", uuids, names));
         });
         ctx.get().setPacketHandled(true);

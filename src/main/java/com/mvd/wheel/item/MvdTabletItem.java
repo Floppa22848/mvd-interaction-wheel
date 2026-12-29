@@ -11,22 +11,18 @@ import net.minecraft.world.level.Level;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.fml.DistExecutor;
 
+import javax.annotation.Nullable;
 import java.util.List;
 
 public class MvdTabletItem extends Item {
     public MvdTabletItem(Properties props) { super(props); }
-
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
-        if (level.isClientSide) {
-            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () ->
-                    com.mvd.wheel.client.ClientHooks.openTabletLogin());
-        }
+        if (level.isClientSide) DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.mvd.wheel.client.ClientHooks.openTabletLogin());
         return InteractionResultHolder.success(player.getItemInHand(hand));
     }
-
     @Override
-    public void appendHoverText(ItemStack stack, Level level, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.literal("§7КПК сотрудника МВД РФ"));
+    public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
+        tooltip.add(Component.literal("§7База данных правительственного уровня"));
     }
 }

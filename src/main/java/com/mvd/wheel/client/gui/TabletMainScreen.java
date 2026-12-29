@@ -45,9 +45,8 @@ public class TabletMainScreen extends Screen {
         passFieldButtons.clear();
 
         int leftX = 20, topY = 60;
-        int cx = width / 2, cy = height / 2;
+        int cx = width / 2;
 
-        // Tabs
         tabPassBtn = new Button.Builder(Component.literal("Паспорт"), b -> {
             passportTab = true; pendingOverwrite = false; updateVisibility();
         }).bounds(cx - 90, 25, 90, 20).build();
@@ -58,7 +57,6 @@ public class TabletMainScreen extends Screen {
         }).bounds(cx, 25, 90, 20).build();
         addRenderableWidget(tabLicBtn);
 
-        // Player list buttons (8 per page)
         int perPage = 8;
         int start = page * perPage;
         for (int i = 0; i < perPage && start + i < uuids.size(); i++) {
@@ -79,7 +77,6 @@ public class TabletMainScreen extends Screen {
             if ((page + 1) * perPage < uuids.size()) { page++; rebuildWidgets(); }
         }).bounds(leftX + 60, topY + 200, 50, 20).build());
 
-        // Passport fields
         String[] pKeys = {"Series","Surname","Name","Patronymic","Gender","BirthDate","BirthPlace","IssuedBy","IssueDate"};
         int fy = 70;
         for (String k : pKeys) {
@@ -92,7 +89,6 @@ public class TabletMainScreen extends Screen {
             fy += 19;
         }
 
-        // License fields
         String[] lKeys = {"Series","FullName","BirthDate","Categories","IssueDate","ExpiryDate","IssuedBy"};
         fy = 70;
         for (String k : lKeys) {
@@ -147,7 +143,7 @@ public class TabletMainScreen extends Screen {
     private void updateVisibility() {
         for (int i = 0; i < passFields.size(); i++) {
             passFields.get(i).setVisible(passportTab);
-            passFieldButtons.get(i).setVisible(passportTab);
+            passFieldButtons.get(i).visible = passportTab;
         }
         for (EditBox eb : licFields) eb.setVisible(!passportTab);
         if (tabPassBtn != null) tabPassBtn.active = !passportTab;
@@ -196,7 +192,6 @@ public class TabletMainScreen extends Screen {
         g.drawString(font, "Выбран: " + (selectedName.isEmpty() ? "—" : selectedName), width / 2 - 100, 50, 0xFFFFD54F);
         if (!status.isEmpty()) g.drawString(font, status, 20, height - 25, 0xFFAAAAAA);
 
-        // Field labels
         int cx = width / 2;
         String[] pLabels = {"Серия (6 цифр)","Фамилия","Имя","Отчество","Пол (М/Ж)","Дата рожд.","Место рожд.","Кем выдан","Дата выдачи"};
         String[] lLabels = {"Серия/номер","ФИО","Дата рожд.","Категории","Дата выдачи","Действ. до","Кем выдано"};

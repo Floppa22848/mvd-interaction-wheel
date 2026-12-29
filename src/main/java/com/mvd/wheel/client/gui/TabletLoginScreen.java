@@ -26,11 +26,11 @@ public class TabletLoginScreen extends Screen {
         panelX = (width - panelW) / 2;
         panelY = (height - panelH) / 2;
 
-        fieldW = Math.min(220, panelW - 40);
+        fieldW = Math.min(240, panelW - 40);
         fieldX = (width - fieldW) / 2;
         fieldY = panelY + 92;
 
-        passwordField = new EditBox(font, fieldX + 2, fieldY + 1, fieldW - 4, 16, Component.literal("Пароль"));
+        passwordField = new EditBox(font, fieldX + 6, fieldY + 1, fieldW - 12, 16, Component.literal("Пароль"));
         passwordField.setMaxLength(32);
         passwordField.setBordered(false);
         addRenderableWidget(passwordField);

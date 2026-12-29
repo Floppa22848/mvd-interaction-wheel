@@ -26,6 +26,25 @@ public class DocValidator {
         return null;
     }
 
+    public static String validateWeapon(CompoundTag t) {
+        if (t.getString("Series").trim().isEmpty()) return "Укажите серию/номер";
+        if (t.getString("FullName").trim().isEmpty()) return "Укажите ФИО";
+        if (!isValidDate(t.getString("BirthDate"))) return "Дата рождения: ДД.ММ.ГГГГ";
+        if (t.getString("WeaponType").trim().isEmpty()) return "Укажите тип оружия";
+        if (!isValidDate(t.getString("IssueDate"))) return "Дата выдачи: ДД.ММ.ГГГГ";
+        if (!isValidDate(t.getString("ExpiryDate"))) return "Дата окончания: ДД.ММ.ГГГГ";
+        if (t.getString("IssuedBy").trim().isEmpty()) return "Укажите кем выдано";
+        return null;
+    }
+
+    public static String validateFine(CompoundTag t) {
+        if (t.getString("Article").trim().isEmpty()) return "Укажите статью / за что";
+        String amount = t.getString("Amount").trim();
+        if (!amount.matches("\\d+")) return "Сумма должна быть числом";
+        if (t.getString("Date").trim().isEmpty()) return "Укажите дату";
+        return null;
+    }
+
     public static boolean isValidDate(String s) {
         return s != null && s.matches("\\d{2}\\.\\d{2}\\.\\d{4}");
     }

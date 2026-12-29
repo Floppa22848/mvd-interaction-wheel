@@ -34,26 +34,39 @@ public class TabletDocSelectScreen extends Screen {
         playerData = ClientDocCache.get(targetUuid);
         ModNetwork.CHANNEL.sendToServer(new RequestWheelDataPacket(targetUuid));
 
-        panelW = Math.min(360, width - 24);
-        panelH = 240;
+        panelW = Math.min(380, width - 24);
+        panelH = 300;
         panelX = (width - panelW) / 2;
         panelY = (height - panelH) / 2;
 
         int cx = width / 2;
+        int bw = 280;
 
-        addRenderableWidget(new StyledButton(cx - 130, panelY + 96, 260, 28,
+        addRenderableWidget(new StyledButton(cx - bw / 2, panelY + 90, bw, 26,
                 Component.literal("Паспорт РФ"), b -> {
             ClientSoundHelper.playPageTurn();
-            Minecraft.getInstance().setScreen(new TabletDocEditScreen(uuids, names, targetUuid, targetName, true));
+            Minecraft.getInstance().setScreen(new TabletDocEditScreen(uuids, names, targetUuid, targetName, 0));
         }));
 
-        addRenderableWidget(new StyledButton(cx - 130, panelY + 130, 260, 28,
+        addRenderableWidget(new StyledButton(cx - bw / 2, panelY + 122, bw, 26,
                 Component.literal("Водительское удостоверение"), b -> {
             ClientSoundHelper.playPageTurn();
-            Minecraft.getInstance().setScreen(new TabletDocEditScreen(uuids, names, targetUuid, targetName, false));
+            Minecraft.getInstance().setScreen(new TabletDocEditScreen(uuids, names, targetUuid, targetName, 1));
         }));
 
-        addRenderableWidget(new StyledButton(cx - 80, panelY + 190, 160, 22,
+        addRenderableWidget(new StyledButton(cx - bw / 2, panelY + 154, bw, 26,
+                Component.literal("Лицензия на оружие"), b -> {
+            ClientSoundHelper.playPageTurn();
+            Minecraft.getInstance().setScreen(new TabletDocEditScreen(uuids, names, targetUuid, targetName, 2));
+        }));
+
+        addRenderableWidget(new StyledButton(cx - bw / 2, panelY + 186, bw, 26,
+                Component.literal("Штрафы"), b -> {
+            ClientSoundHelper.playPageTurn();
+            Minecraft.getInstance().setScreen(new TabletFinesScreen(uuids, names, targetUuid, targetName));
+        }));
+
+        addRenderableWidget(new StyledButton(cx - 80, panelY + 240, 160, 22,
                 Component.literal("Назад"), b -> {
             ClientSoundHelper.playWheelSelect();
             Minecraft.getInstance().setScreen(new TabletPlayersScreen(uuids, names));
@@ -61,9 +74,7 @@ public class TabletDocSelectScreen extends Screen {
     }
 
     public void onDataReceived(UUID target, CompoundTag data) {
-        if (targetUuid.equals(target)) {
-            playerData = data;
-        }
+        if (targetUuid.equals(target)) playerData = data;
     }
 
     @Override
@@ -76,11 +87,14 @@ public class TabletDocSelectScreen extends Screen {
 
         boolean hasPassport = playerData != null && !playerData.getCompound("Passport").isEmpty();
         boolean hasLicense = playerData != null && !playerData.getCompound("License").isEmpty();
+        boolean hasWeapon = playerData != null && !playerData.getCompound("WeaponLicense").isEmpty();
 
         g.drawCenteredString(font, "Паспорт: " + (hasPassport ? "§aзаполнен" : "§7отсутствует"),
-                width / 2, panelY + 60, UiStyle.TEXT_WHITE);
+                width / 2, panelY + 56, UiStyle.TEXT_WHITE);
         g.drawCenteredString(font, "Права: " + (hasLicense ? "§aзаполнены" : "§7отсутствуют"),
-                width / 2, panelY + 74, UiStyle.TEXT_WHITE);
+                width / 2, panelY + 68, UiStyle.TEXT_WHITE);
+        g.drawCenteredString(font, "Лицензия на оружие: " + (hasWeapon ? "§aзаполнена" : "§7отсутствует"),
+                width / 2, panelY + 80, UiStyle.TEXT_WHITE);
 
         super.render(g, mouseX, mouseY, partialTick);
     }

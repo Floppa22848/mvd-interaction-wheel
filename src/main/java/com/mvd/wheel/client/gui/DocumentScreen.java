@@ -29,52 +29,57 @@ public class DocumentScreen extends Screen {
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         renderBackground(g);
-        int w = Math.min(340, width - 20);
-        int h = 230;
+        int w = Math.min(360, width - 20);
+        int h = 260;
         int x = (width - w) / 2;
         int y = (height - h) / 2;
 
         if (passport) {
-            g.fill(x, y, x + w, y + h, 0xFF7A1212);
-            g.fill(x + 8, y + 8, x + w - 8, y + h - 8, 0xFF9E1B1B);
-            g.drawCenteredString(font, "РОССИЙСКАЯ ФЕДЕРАЦИЯ", width / 2, y + 14, 0xFFD4AF37);
-            g.drawCenteredString(font, "ПАСПОРТ ГРАЖДАНИНА РФ", width / 2, y + 28, 0xFFFFFFFF);
+            // paper-like passport
+            g.fill(x, y, x + w, y + h, 0xFF6B1E1E);
+            g.fill(x + 6, y + 6, x + w - 6, y + h - 6, 0xFFF3E9D2);
+            g.fill(x + 6, y + 6, x + w - 6, y + 40, 0xFF7A2020);
+            g.drawCenteredString(font, "РОССИЙСКАЯ ФЕДЕРАЦИЯ", width / 2, y + 12, 0xFFF3E9D2);
+            g.drawCenteredString(font, "ПАСПОРТ ГРАЖДАНИНА РФ", width / 2, y + 26, 0xFFFFFFFF);
         } else {
-            g.fill(x, y, x + w, y + h, 0xFF2B6CB0);
-            g.fill(x + 8, y + 8, x + w - 8, y + h - 8, 0xFFF0F4F8);
-            g.drawCenteredString(font, "РОССИЙСКАЯ ФЕДЕРАЦИЯ", width / 2, y + 12, 0xFF1A365D);
-            g.drawCenteredString(font, "ВОДИТЕЛЬСКОЕ УДОСТОВЕРЕНИЕ", width / 2, y + 24, 0xFF1A365D);
+            // readable license
+            g.fill(x, y, x + w, y + h, 0xFF1C4F82);
+            g.fill(x + 6, y + 6, x + w - 6, y + h - 6, 0xFFF8FBFF);
+            g.fill(x + 6, y + 6, x + w - 6, y + 40, 0xFF2B6CB0);
+            g.drawCenteredString(font, "РОССИЙСКАЯ ФЕДЕРАЦИЯ", width / 2, y + 12, 0xFFFFFFFF);
+            g.drawCenteredString(font, "ВОДИТЕЛЬСКОЕ УДОСТОВЕРЕНИЕ", width / 2, y + 26, 0xFFFFFFFF);
         }
 
         if (data == null || data.isEmpty()) {
-            g.drawCenteredString(font, "Нет данных", width / 2, height / 2, passport ? 0xFFFFFFFF : 0xFF000000);
+            g.drawCenteredString(font, "Нет данных", width / 2, height / 2, 0xFF333333);
             return;
         }
 
-        int textCol = passport ? 0xFFFFFFFF : 0xFF111111;
-        int line = y + 46;
+        int textCol = 0xFF1A1A1A;
+        int line = y + 50;
         if (passport) {
-            draw(g, x + 16, line, "Серия: " + data.getString("Series"), textCol); line += 18;
-            draw(g, x + 16, line, "Фамилия: " + data.getString("Surname"), textCol); line += 18;
-            draw(g, x + 16, line, "Имя: " + data.getString("Name"), textCol); line += 18;
-            draw(g, x + 16, line, "Отчество: " + data.getString("Patronymic"), textCol); line += 18;
-            draw(g, x + 16, line, "Пол: " + data.getString("Gender"), textCol); line += 18;
-            draw(g, x + 16, line, "Дата рождения: " + data.getString("BirthDate"), textCol); line += 18;
-            draw(g, x + 16, line, "Место рождения: " + data.getString("BirthPlace"), textCol); line += 18;
-            draw(g, x + 16, line, "Кем выдан: " + data.getString("IssuedBy"), textCol); line += 18;
-            draw(g, x + 16, line, "Дата выдачи: " + data.getString("IssueDate"), textCol); line += 18;
-            draw(g, x + 16, line, "Срок действия: бессрочно", textCol);
+            draw(g, x + 14, line, "Серия: " + data.getString("Series"), textCol); line += 16;
+            draw(g, x + 14, line, "Фамилия: " + data.getString("Surname"), textCol); line += 16;
+            draw(g, x + 14, line, "Имя: " + data.getString("Name"), textCol); line += 16;
+            draw(g, x + 14, line, "Отчество: " + data.getString("Patronymic"), textCol); line += 16;
+            draw(g, x + 14, line, "Пол: " + data.getString("Gender"), textCol); line += 16;
+            draw(g, x + 14, line, "Дата рождения: " + data.getString("BirthDate"), textCol); line += 16;
+            draw(g, x + 14, line, "Место рождения: " + data.getString("BirthPlace"), textCol); line += 16;
+            draw(g, x + 14, line, "Кем выдан: " + data.getString("IssuedBy"), textCol); line += 16;
+            draw(g, x + 14, line, "Дата выдачи: " + data.getString("IssueDate"), textCol); line += 16;
+            draw(g, x + 14, line, "Срок действия: бессрочно", textCol); line += 16;
         } else {
-            draw(g, x + 16, line, "Серия/номер: " + data.getString("Series"), textCol); line += 18;
-            draw(g, x + 16, line, "ФИО: " + data.getString("FullName"), textCol); line += 18;
-            draw(g, x + 16, line, "Дата рождения: " + data.getString("BirthDate"), textCol); line += 18;
-            draw(g, x + 16, line, "Категории: " + data.getString("Categories"), textCol); line += 18;
-            draw(g, x + 16, line, "Дата выдачи: " + data.getString("IssueDate"), textCol); line += 18;
-            draw(g, x + 16, line, "Действительно до: " + data.getString("ExpiryDate"), textCol); line += 18;
-            draw(g, x + 16, line, "Кем выдано: " + data.getString("IssuedBy"), textCol);
+            draw(g, x + 14, line, "Серия/номер: " + data.getString("Series"), textCol); line += 18;
+            draw(g, x + 14, line, "ФИО: " + data.getString("FullName"), textCol); line += 18;
+            draw(g, x + 14, line, "Дата рождения: " + data.getString("BirthDate"), textCol); line += 18;
+            draw(g, x + 14, line, "Категории: " + data.getString("Categories"), textCol); line += 18;
+            draw(g, x + 14, line, "Дата выдачи: " + data.getString("IssueDate"), textCol); line += 18;
+            draw(g, x + 14, line, "Действительно до: " + data.getString("ExpiryDate"), textCol); line += 18;
+            draw(g, x + 14, line, "Кем выдано: " + data.getString("IssuedBy"), textCol); line += 18;
         }
 
-        g.drawCenteredString(font, "Владелец: " + target.getName().getString(), width / 2, y + h - 18, textCol);
+        // owner on separate line, no overlap
+        g.drawCenteredString(font, "Владелец: " + target.getName().getString(), width / 2, y + h - 20, 0xFF333333);
     }
 
     private void draw(GuiGraphics g, int x, int y, String text, int color) {

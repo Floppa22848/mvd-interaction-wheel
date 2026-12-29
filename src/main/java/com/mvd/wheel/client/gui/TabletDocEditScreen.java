@@ -5,6 +5,7 @@ import com.mvd.wheel.client.ClientSoundHelper;
 import com.mvd.wheel.network.ModNetwork;
 import com.mvd.wheel.network.RequestWheelDataPacket;
 import com.mvd.wheel.network.SaveDocumentPacket;
+import com.mvd.wheel.network.SaveDraftPacket;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
@@ -21,11 +22,12 @@ public class TabletDocEditScreen extends Screen {
     private final List<String> names;
     private final UUID targetUuid;
     private final String targetName;
-    private final boolean passport;
+    private final int docType; // 0 passport, 1 license, 2 weapon
 
     private final List<EditBox> fields = new ArrayList<>();
     private StyledButton saveBtn;
     private boolean pendingOverwrite = false;
+    private String errorMsg = "";
 
     private int panelX, panelY, panelW, panelH;
     private int fieldsStartY;
@@ -47,27 +49,81 @@ public class TabletDocEditScreen extends Screen {
             "Series", "FullName", "BirthDate", "Categories",
             "IssueDate", "ExpiryDate", "IssuedBy"
     };
+    private static final String[] WEAPON_LABELS = {
+            "Серия/номер", "ФИО", "Дата рождения", "Тип оружия",
+            "Дата выдачи", "Действ. до", "Кем выдано"
+    };
+    private static final String[] WEAPON_KEYS = {
+            "Series", "FullName", "BirthDate", "WeaponType",
+            "IssueDate", "ExpiryDate", "IssuedBy"
+    };
 
-    public TabletDocEditScreen(List<UUID> uuids, List<String> names, UUID targetUuid, String targetName, boolean passport) {
-        super(Component.literal("База данных МВД РФ — " + (passport ? "Паспорт" : "Права")));
+    public TabletDocEditScreen(List<UUID> uuids, List<String> names, UUID targetUuid, String targetName, int docType) {
+        super(Component.literal("База данных МВД РФ — " + titleFor(docType)));
         this.uuids = uuids;
         this.names = names;
         this.targetUuid = targetUuid;
         this.targetName = targetName;
-        this.passport = passport;
+        this.docType = docType;
+    }
+
+    private static String titleFor(int docType) {
+        return switch (docType) {
+            case 0 -> "Паспорт";
+            case 1 -> "Права";
+            case 2 -> "Лицензия на оружие";
+            default -> "Документ";
+        };
+    }
+
+    private String[] labels() {
+        return switch (docType) {
+            case 0 -> PASSPORT_LABELS;
+            case 1 -> LICENSE_LABELS;
+            case 2 -> WEAPON_LABELS;
+            default -> PASSPORT_LABELS;
+        };
+    }
+
+    private String[] keys() {
+        return switch (docType) {
+            case 0 -> PASSPORT_KEYS;
+            case 1 -> LICENSE_KEYS;
+            case 2 -> WEAPON_KEYS;
+            default -> PASSPORT_KEYS;
+        };
+    }
+
+    private String docTagName() {
+        return switch (docType) {
+            case 0 -> "Passport";
+            case 1 -> "License";
+            case 2 -> "WeaponLicense";
+            default -> "Passport";
+        };
+    }
+
+    private String draftTagName() {
+        return switch (docType) {
+            case 0 -> "DraftPassport";
+            case 1 -> "DraftLicense";
+            case 2 -> "DraftWeapon";
+            default -> "DraftPassport";
+        };
     }
 
     @Override
     protected void init() {
         fields.clear();
-        int numFields = passport ? PASSPORT_LABELS.length : LICENSE_LABELS.length;
+        String[] labels = labels();
+        int numFields = labels.length;
 
-        panelW = Math.min(380, width - 16);
+        panelW = Math.min(400, width - 16);
         panelH = height - 20;
         panelX = (width - panelW) / 2;
         panelY = 10;
 
-        int availableForFields = panelH - 64 - 8 - 30 - 8;
+        int availableForFields = panelH - 80 - 30 - 30;
         rowH = Math.min(22, availableForFields / numFields);
         rowH = Math.max(14, rowH);
 
@@ -75,10 +131,9 @@ public class TabletDocEditScreen extends Screen {
         int fieldX = panelX + 140;
         int fieldW = panelW - 148;
 
-        String[] labels = passport ? PASSPORT_LABELS : LICENSE_LABELS;
-        for (int i = 0; i < labels.length; i++) {
+        for (int i = 0; i < numFields; i++) {
             int fy = fieldsStartY + i * rowH;
-            EditBox eb = new EditBox(font, fieldX + 2, fy + 1, fieldW - 4, 16, Component.literal(labels[i]));
+            EditBox eb = new EditBox(font, fieldX + 4, fy + 1, fieldW - 8, 16, Component.literal(labels[i]));
             eb.setMaxLength(64);
             eb.setBordered(false);
             fields.add(eb);
@@ -92,6 +147,7 @@ public class TabletDocEditScreen extends Screen {
         addRenderableWidget(saveBtn);
         addRenderableWidget(new StyledButton(panelX + 18 + btnW, btnY, btnW, 22,
                 Component.literal("Назад"), b -> {
+            saveDraft();
             ClientSoundHelper.playWheelSelect();
             Minecraft.getInstance().setScreen(new TabletDocSelectScreen(uuids, names, targetUuid, targetName));
         }));
@@ -106,21 +162,41 @@ public class TabletDocEditScreen extends Screen {
     }
 
     private void fillFrom(CompoundTag all) {
-        CompoundTag doc = all.getCompound(passport ? "Passport" : "License");
-        if (doc == null || doc.isEmpty()) return;
-        String[] keys = passport ? PASSPORT_KEYS : LICENSE_KEYS;
+        CompoundTag doc = all.getCompound(docTagName());
+        CompoundTag draft = all.getCompound(draftTagName());
+        CompoundTag source = (!draft.isEmpty()) ? draft : doc;
+        if (source == null || source.isEmpty()) return;
+        String[] keys = keys();
         for (int i = 0; i < keys.length && i < fields.size(); i++) {
-            EditBox eb = fields.get(i);
-            if (eb.getValue().isEmpty()) eb.setValue(doc.getString(keys[i]));
+            if (fields.get(i).getValue().isEmpty()) {
+                fields.get(i).setValue(source.getString(keys[i]));
+            }
         }
+    }
+
+    private void saveDraft() {
+        CompoundTag tag = new CompoundTag();
+        String[] keys = keys();
+        for (int i = 0; i < keys.length && i < fields.size(); i++) {
+            tag.putString(keys[i], fields.get(i).getValue().trim());
+        }
+        ModNetwork.CHANNEL.sendToServer(new SaveDraftPacket(targetUuid, docType, tag));
     }
 
     private void onSave() {
         CompoundTag tag = new CompoundTag();
-        String[] keys = passport ? PASSPORT_KEYS : LICENSE_KEYS;
+        String[] keys = keys();
         for (int i = 0; i < keys.length && i < fields.size(); i++) {
             tag.putString(keys[i], fields.get(i).getValue().trim());
         }
+
+        String validation = validate(tag);
+        if (validation != null) {
+            errorMsg = validation;
+            ClientSoundHelper.playError();
+            return;
+        }
+        errorMsg = "";
 
         if (!pendingOverwrite) {
             pendingOverwrite = true;
@@ -131,8 +207,17 @@ public class TabletDocEditScreen extends Screen {
 
         pendingOverwrite = false;
         saveBtn.setMessage(Component.literal("Сохранить"));
-        ModNetwork.CHANNEL.sendToServer(new SaveDocumentPacket(targetUuid, passport, tag));
+        ModNetwork.CHANNEL.sendToServer(new SaveDocumentPacket(targetUuid, docType, tag));
         ClientSoundHelper.playSuccess();
+    }
+
+    private String validate(CompoundTag tag) {
+        return switch (docType) {
+            case 0 -> com.mvd.wheel.utils.DocValidator.validatePassport(tag);
+            case 1 -> com.mvd.wheel.utils.DocValidator.validateLicense(tag);
+            case 2 -> com.mvd.wheel.utils.DocValidator.validateWeapon(tag);
+            default -> null;
+        };
     }
 
     @Override
@@ -141,14 +226,18 @@ public class TabletDocEditScreen extends Screen {
         UiStyle.drawPanel(g, panelX, panelY, panelW, panelH);
 
         g.drawCenteredString(font, "База данных МВД РФ", width / 2, panelY + 8, UiStyle.CYAN);
-        String subtitle = (passport ? "Паспорт РФ" : "Водительское удостоверение") + " — " + targetName;
+        String subtitle = titleFor(docType) + " — " + targetName;
         g.drawCenteredString(font, subtitle, width / 2, panelY + 40, UiStyle.TEXT_YELLOW);
 
-        String[] labels = passport ? PASSPORT_LABELS : LICENSE_LABELS;
+        String[] labels = labels();
         for (int i = 0; i < fields.size(); i++) {
             EditBox eb = fields.get(i);
             UiStyle.drawField(g, eb.getX() - 2, eb.getY() - 1, eb.getWidth() + 4, eb.getHeight() + 2, eb.isFocused());
             g.drawString(font, labels[i], panelX + 10, eb.getY() + 4, 0xFFCCCCCC);
+        }
+
+        if (!errorMsg.isEmpty()) {
+            g.drawCenteredString(font, errorMsg, width / 2, panelY + panelH - 44, UiStyle.TEXT_RED);
         }
 
         super.render(g, mouseX, mouseY, partialTick);

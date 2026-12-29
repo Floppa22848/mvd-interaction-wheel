@@ -29,5 +29,11 @@ public class ModNetwork {
         CHANNEL.registerMessage(id++, TabletAuthResultPacket.class,
                 TabletAuthResultPacket::encode, TabletAuthResultPacket::decode,
                 TabletAuthResultPacket::handle);
+        CHANNEL.registerMessage(id++, SaveDraftPacket.class,
+                SaveDraftPacket::encode, SaveDraftPacket::decode,
+                SaveDraftPacket::handle);
+        CHANNEL.registerMessage(id++, FinePacket.class,
+                FinePacket::encode, FinePacket::decode,
+                FinePacket::handle);
     }
 }

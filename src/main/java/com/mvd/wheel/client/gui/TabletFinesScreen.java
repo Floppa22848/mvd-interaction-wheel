@@ -30,6 +30,10 @@ public class TabletFinesScreen extends Screen {
     private int listStartY;
     private int perPage = 4;
     private int page = 0;
+    private boolean requested = false;
+
+    private int fx1, fx2, fx3, fw1, fw2, fw3, inputBoxY;
+    private String tempArticle = "", tempAmount = "", tempDate = "";
 
     public TabletFinesScreen(List<UUID> uuids, List<String> names, UUID targetUuid, String targetName) {
         super(Component.literal("База данных МВД РФ — Штрафы"));
@@ -39,44 +43,64 @@ public class TabletFinesScreen extends Screen {
         this.targetName = targetName;
     }
 
+    private void computeRects() {
+        int innerX = panelX + 10;
+        int innerW = panelW - 20;
+        int gap = 6;
+        int usable = innerW - gap * 2;
+        fw1 = (int) (usable * 0.44);
+        fw2 = (int) (usable * 0.24);
+        fw3 = usable - fw1 - fw2;
+        fx1 = innerX;
+        fx2 = fx1 + fw1 + gap;
+        fx3 = fx2 + fw2 + gap;
+        inputBoxY = panelY + panelH - 92;
+    }
+
+    private void captureInputs() {
+        if (articleField != null) tempArticle = articleField.getValue();
+        if (amountField != null) tempAmount = amountField.getValue();
+        if (dateField != null) tempDate = dateField.getValue();
+    }
+
     @Override
     protected void init() {
         playerData = ClientDocCache.get(targetUuid);
-        ModNetwork.CHANNEL.sendToServer(new RequestWheelDataPacket(targetUuid));
-
-        panelW = Math.min(390, width - 16);
+        panelW = Math.min(420, width - 16);
         panelH = height - 16;
         panelX = (width - panelW) / 2;
         panelY = 8;
+        computeRects();
+        listStartY = panelY + 52;
 
-        int inputRowY = panelY + panelH - 84;
-        int inputBoxY = inputRowY + 4;
-
-        int wArticle = Math.min(150, panelW - 180);
-        int wAmount = 70;
-        int wDate = 76;
-
-        articleField = new EditBox(font, panelX + 12, inputBoxY + 3, wArticle - 8, 12, Component.literal("Статья"));
+        articleField = new EditBox(font, fx1 + 5, inputBoxY + 3, fw1 - 10, 12, Component.literal("Статья"));
         articleField.setMaxLength(64);
         articleField.setBordered(false);
+        articleField.setValue(tempArticle);
         addRenderableWidget(articleField);
 
-        amountField = new EditBox(font, panelX + 16 + wArticle, inputBoxY + 3, wAmount - 8, 12, Component.literal("Сумма"));
+        amountField = new EditBox(font, fx2 + 5, inputBoxY + 3, fw2 - 10, 12, Component.literal("Сумма"));
         amountField.setMaxLength(10);
         amountField.setBordered(false);
+        amountField.setValue(tempAmount);
         addRenderableWidget(amountField);
 
-        dateField = new EditBox(font, panelX + 20 + wArticle + wAmount, inputBoxY + 3, wDate - 8, 12, Component.literal("ДД.ММ.ГГГГ"));
+        dateField = new EditBox(font, fx3 + 5, inputBoxY + 3, fw3 - 10, 12, Component.literal("ДД.ММ.ГГГГ"));
         dateField.setMaxLength(10);
         dateField.setBordered(false);
+        dateField.setValue(tempDate);
         addRenderableWidget(dateField);
 
-        listStartY = panelY + 52;
+        if (!requested) {
+            requested = true;
+            ModNetwork.CHANNEL.sendToServer(new RequestWheelDataPacket(targetUuid));
+        }
+
         rebuildFinesWidgets();
     }
 
     private int calcPerPage() {
-        int listBottom = panelY + panelH - 96;
+        int listBottom = inputBoxY - 30;
         return Math.max(1, Math.min(5, (listBottom - listStartY) / 22));
     }
 
@@ -88,12 +112,14 @@ public class TabletFinesScreen extends Screen {
         if (page > maxPage) page = maxPage;
 
         int start = page * perPage;
+        int btnW = panelW - 74;
         for (int i = 0; i < perPage && start + i < total; i++) {
             final int idx = start + i;
             CompoundTag f = fines.getCompound(idx);
             String label = f.getString("Article") + " | " + f.getString("Amount") + "р | " + f.getString("Date")
-                    + (f.getBoolean("Paid") ? " §a[оплачен]" : " §c[не оплачен]");
-            addRenderableWidget(new StyledButton(panelX + 10, listStartY + i * 22, panelW - 74, 20,
+                    + (f.getBoolean("Paid") ? " [оплачен]" : " [не оплачен]");
+            label = font.plainSubstrByWidth(label, btnW - 8);
+            addRenderableWidget(new StyledButton(panelX + 10, listStartY + i * 22, btnW, 20,
                     Component.literal(label), b -> {
                 ModNetwork.CHANNEL.sendToServer(new FinePacket(targetUuid, 1, idx, new CompoundTag()));
                 ClientSoundHelper.playWheelSelect();
@@ -105,20 +131,28 @@ public class TabletFinesScreen extends Screen {
             }, true));
         }
 
-        // Row above bottom nav: Выписать
         int writeBtnY = panelY + panelH - 56;
         addRenderableWidget(new StyledButton(width / 2 - 70, writeBtnY, 140, 20,
                 Component.literal("Выписать"), b -> addFine()));
 
-        // Bottom nav row: < , Назад , >
         int navY = panelY + panelH - 28;
         addRenderableWidget(new StyledButton(panelX + 10, navY, 44, 20,
                 Component.literal("<"), b -> {
-            if (page > 0) { page--; ClientSoundHelper.playWheelSelect(); rebuildWidgets(); }
+            if (page > 0) {
+                captureInputs();
+                page--;
+                ClientSoundHelper.playWheelSelect();
+                rebuildWidgets();
+            }
         }));
         addRenderableWidget(new StyledButton(panelX + panelW - 54, navY, 44, 20,
                 Component.literal(">"), b -> {
-            if ((page + 1) * perPage < total) { page++; ClientSoundHelper.playWheelSelect(); rebuildWidgets(); }
+            if ((page + 1) * calcPerPage() < total) {
+                captureInputs();
+                page++;
+                ClientSoundHelper.playWheelSelect();
+                rebuildWidgets();
+            }
         }));
         addRenderableWidget(new StyledButton(width / 2 - 50, navY, 100, 20,
                 Component.literal("Назад"), b -> {
@@ -145,10 +179,12 @@ public class TabletFinesScreen extends Screen {
         articleField.setValue("");
         amountField.setValue("");
         dateField.setValue("");
+        tempArticle = ""; tempAmount = ""; tempDate = "";
     }
 
     public void onDataReceived(UUID target, CompoundTag data) {
         if (targetUuid.equals(target)) {
+            captureInputs();
             playerData = data;
             rebuildWidgets();
         }
@@ -167,22 +203,21 @@ public class TabletFinesScreen extends Screen {
             g.drawCenteredString(font, "Штрафов нет", width / 2, listStartY + 20, UiStyle.TEXT_GRAY);
         }
 
-        int inputRowY = panelY + panelH - 84;
-        int wArticle = Math.min(150, panelW - 180);
-        int wAmount = 70;
-        int wDate = 76;
+        g.drawString(font, "Статья", fx1, inputBoxY - 10, UiStyle.TEXT_GRAY);
+        g.drawString(font, "Сумма", fx2, inputBoxY - 10, UiStyle.TEXT_GRAY);
+        g.drawString(font, "Дата", fx3, inputBoxY - 10, UiStyle.TEXT_GRAY);
 
-        g.drawString(font, "Статья", panelX + 12, inputRowY - 8, UiStyle.TEXT_GRAY);
-        g.drawString(font, "Сумма", panelX + 16 + wArticle, inputRowY - 8, UiStyle.TEXT_GRAY);
-        g.drawString(font, "Дата", panelX + 20 + wArticle + wAmount, inputRowY - 8, UiStyle.TEXT_GRAY);
-
-        UiStyle.drawField(g, panelX + 10, inputRowY + 1, wArticle, 18, articleField.isFocused());
-        UiStyle.drawField(g, panelX + 14 + wArticle, inputRowY + 1, wAmount, 18, amountField.isFocused());
-        UiStyle.drawField(g, panelX + 18 + wArticle + wAmount, inputRowY + 1, wDate, 18, dateField.isFocused());
+        UiStyle.drawField(g, fx1, inputBoxY, fw1, 18, articleField.isFocused());
+        UiStyle.drawField(g, fx2, inputBoxY, fw2, 18, amountField.isFocused());
+        UiStyle.drawField(g, fx3, inputBoxY, fw3, 18, dateField.isFocused());
 
         if (!errorMsg.isEmpty()) {
-            g.drawCenteredString(font, errorMsg, width / 2, panelY + panelH - 72, UiStyle.TEXT_RED);
+            g.drawCenteredString(font, errorMsg, width / 2, panelY + panelH - 68, UiStyle.TEXT_RED);
         }
+
+        int pp = calcPerPage();
+        int totalPages = Math.max(1, (fines.size() + pp - 1) / pp);
+        g.drawString(font, "Стр. " + (page + 1) + "/" + totalPages, panelX + panelW - 72, panelY + 34, UiStyle.TEXT_DIM);
 
         super.render(g, mouseX, mouseY, partialTick);
     }

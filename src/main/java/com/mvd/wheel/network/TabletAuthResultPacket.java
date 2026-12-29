@@ -25,11 +25,15 @@ public class TabletAuthResultPacket {
 
     public static void encode(TabletAuthResultPacket p, FriendlyByteBuf buf) {
         buf.writeBoolean(p.success);
-        buf.writeUtf(p.message, 128);
-        buf.writeInt(p.uuids.size());
-        for (int i = 0; i < p.uuids.size(); i++) {
-            buf.writeUUID(p.uuids.get(i));
-            buf.writeUtf(p.names.get(i), 64);
+        buf.writeUtf(p.message == null ? "" : p.message, 128);
+        if (p.uuids != null && p.names != null) {
+            buf.writeInt(p.uuids.size());
+            for (int i = 0; i < p.uuids.size(); i++) {
+                buf.writeUUID(p.uuids.get(i));
+                buf.writeUtf(p.names.get(i), 64);
+            }
+        } else {
+            buf.writeInt(0);
         }
     }
 

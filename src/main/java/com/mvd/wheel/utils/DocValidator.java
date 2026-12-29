@@ -41,6 +41,15 @@ public class DocValidator {
         return null;
     }
 
+    public static String validateGovId(CompoundTag t) {
+        if (t.getString("FullName").trim().isEmpty()) return "Укажите ФИО";
+        if (t.getString("Service").trim().isEmpty()) return "Укажите службу";
+        if (!isValidDate(t.getString("IssueDate"))) return "Дата выдачи: ДД.ММ.ГГГГ";
+        if (!isValidDate(t.getString("ExpiryDate"))) return "Дата окончания: ДД.ММ.ГГГГ";
+        if (t.getString("Rank").trim().isEmpty()) return "Укажите звание";
+        return null;
+    }
+
     public static String validateFine(CompoundTag t) {
         if (t.getString("Article").trim().isEmpty()) return "Укажите статью / за что";
         String amount = t.getString("Amount").trim();

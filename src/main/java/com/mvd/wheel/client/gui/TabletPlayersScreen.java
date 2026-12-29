@@ -21,6 +21,7 @@ public class TabletPlayersScreen extends Screen {
     private int panelX, panelY, panelW, panelH;
     private EditBox searchField;
     private String filter = "";
+    private final List<StyledButton> playerButtons = new ArrayList<>();
 
     public TabletPlayersScreen(List<UUID> uuids, List<String> names) {
         super(Component.literal("База данных МВД РФ — Список граждан"));
@@ -31,17 +32,26 @@ public class TabletPlayersScreen extends Screen {
     }
 
     private int calcPerPage() {
-        return Math.max(3, Math.min(9, (panelH - 128) / 22));
+        int listStart = panelY + 92;
+        int listBottom = panelY + panelH - 38;
+        return Math.max(2, Math.min(10, (listBottom - listStart) / 22));
     }
 
     @Override
     protected void init() {
-        panelW = Math.min(320, width - 16);
+        panelW = Math.min(340, width - 16);
         panelH = height - 16;
         panelX = (width - panelW) / 2;
         panelY = 8;
+        playerButtons.clear();
 
-        searchField = new EditBox(font, panelX + 14, panelY + 58, panelW - 28, 13,
+        addRenderableWidget(new StyledButton(width / 2 - 70, panelY + 30, 140, 18,
+                Component.literal("РОЗЫСК"), b -> {
+            ClientSoundHelper.playWheelSelect();
+            Minecraft.getInstance().setScreen(new TabletWantedScreen(allUuids, allNames));
+        }));
+
+        searchField = new EditBox(font, panelX + 18, panelY + 64 + 3, panelW - 36, 12,
                 Component.literal("Поиск по нику..."));
         searchField.setMaxLength(32);
         searchField.setBordered(false);
@@ -50,28 +60,9 @@ public class TabletPlayersScreen extends Screen {
             filter = val;
             applyFilter();
             page = 0;
-            rebuildWidgets();
+            updatePlayerButtons();
         });
         addRenderableWidget(searchField);
-
-        int perPage = calcPerPage();
-        int maxPage = Math.max(0, (uuids.size() - 1) / perPage);
-        if (page > maxPage) page = maxPage;
-
-        int btnW = panelW - 36;
-        int btnX = panelX + 18;
-        int listStartY = panelY + 82;
-
-        int start = page * perPage;
-        for (int i = 0; i < perPage && start + i < uuids.size(); i++) {
-            final UUID u = uuids.get(start + i);
-            final String n = names.get(start + i);
-            addRenderableWidget(new StyledButton(btnX, listStartY + i * 22, btnW, 20,
-                    Component.literal(n), b -> {
-                ClientSoundHelper.playPageTurn();
-                Minecraft.getInstance().setScreen(new TabletDocSelectScreen(allUuids, allNames, u, n));
-            }));
-        }
 
         int pageBtnY = panelY + panelH - 28;
         addRenderableWidget(new StyledButton(panelX + 16, pageBtnY, 44, 20,
@@ -79,15 +70,15 @@ public class TabletPlayersScreen extends Screen {
             if (page > 0) {
                 page--;
                 ClientSoundHelper.playWheelSelect();
-                rebuildWidgets();
+                updatePlayerButtons();
             }
         }));
         addRenderableWidget(new StyledButton(panelX + panelW - 60, pageBtnY, 44, 20,
                 Component.literal(">"), b -> {
-            if ((page + 1) * perPage < uuids.size()) {
+            if ((page + 1) * calcPerPage() < uuids.size()) {
                 page++;
                 ClientSoundHelper.playWheelSelect();
-                rebuildWidgets();
+                updatePlayerButtons();
             }
         }));
         addRenderableWidget(new StyledButton(width / 2 - 44, pageBtnY, 88, 20,
@@ -95,6 +86,36 @@ public class TabletPlayersScreen extends Screen {
             ClientSoundHelper.playWheelSelect();
             onClose();
         }));
+
+        updatePlayerButtons();
+    }
+
+    private void updatePlayerButtons() {
+        for (StyledButton b : playerButtons) {
+            removeWidget(b);
+        }
+        playerButtons.clear();
+
+        int perPage = calcPerPage();
+        int maxPage = Math.max(0, (uuids.size() - 1) / perPage);
+        if (page > maxPage) page = maxPage;
+
+        int start = page * perPage;
+        int btnW = panelW - 36;
+        int btnX = panelX + 18;
+        int listStartY = panelY + 92;
+
+        for (int i = 0; i < perPage && start + i < uuids.size(); i++) {
+            final UUID u = uuids.get(start + i);
+            final String n = names.get(start + i);
+            StyledButton b = new StyledButton(btnX, listStartY + i * 22, btnW, 20,
+                    Component.literal(n), btn -> {
+                ClientSoundHelper.playPageTurn();
+                Minecraft.getInstance().setScreen(new TabletDocSelectScreen(allUuids, allNames, u, n));
+            });
+            playerButtons.add(b);
+            addRenderableWidget(b);
+        }
     }
 
     private void applyFilter() {
@@ -122,14 +143,13 @@ public class TabletPlayersScreen extends Screen {
         UiStyle.drawPanel(g, panelX, panelY, panelW, panelH);
 
         g.drawCenteredString(font, "База данных МВД РФ", width / 2, panelY + 8, UiStyle.CYAN);
-        g.drawCenteredString(font, "Список граждан", width / 2, panelY + 36, UiStyle.TEXT_GRAY);
-        g.drawString(font, "Поиск:", panelX + 14, panelY + 48, UiStyle.TEXT_DIM);
-        UiStyle.drawField(g, panelX + 12, panelY + 56, panelW - 24, 18, searchField.isFocused());
+        g.drawString(font, "Поиск:", panelX + 14, panelY + 54, UiStyle.TEXT_DIM);
+        UiStyle.drawField(g, panelX + 14, panelY + 64, panelW - 28, 18, searchField.isFocused());
 
         int pp = calcPerPage();
         int totalPages = Math.max(1, (uuids.size() + pp - 1) / pp);
-        g.drawCenteredString(font, "Страница " + (page + 1) + " / " + totalPages,
-                width / 2, panelY + panelH - 42, UiStyle.TEXT_DIM);
+        g.drawString(font, "Стр. " + (page + 1) + "/" + totalPages,
+                panelX + panelW - 72, panelY + 54, UiStyle.TEXT_DIM);
 
         if (uuids.isEmpty()) {
             g.drawCenteredString(font, "Никого не найдено", width / 2, height / 2, UiStyle.TEXT_GRAY);

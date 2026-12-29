@@ -1,0 +1,88 @@
+package com.mvd.wheel.client.gui;
+
+import com.mvd.wheel.client.ClientDocCache;
+import com.mvd.wheel.client.DocFont;
+import com.mvd.wheel.network.ModNetwork;
+import com.mvd.wheel.network.RequestWheelDataPacket;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.player.Player;
+
+import java.util.UUID;
+
+public class FinesViewScreen extends Screen {
+    private final Player target;
+    private CompoundTag data;
+
+    public FinesViewScreen(Player target) {
+        super(Component.literal("Штрафы"));
+        this.target = target;
+    }
+
+    @Override
+    protected void init() {
+        data = ClientDocCache.get(target.getUUID());
+        ModNetwork.CHANNEL.sendToServer(new RequestWheelDataPacket(target.getUUID()));
+    }
+
+    public void onDataReceived(UUID targetUuid, CompoundTag data) {
+        if (target.getUUID().equals(targetUuid)) {
+            this.data = data;
+        }
+    }
+
+    private String trim(String s, int maxWidth) {
+        return Minecraft.getInstance().font.plainSubstrByWidth(s, maxWidth);
+    }
+
+    @Override
+    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        renderBackground(g);
+        int w = Math.min(400, width - 16);
+        int h = Math.min(280, height - 16);
+        int x = (width - w) / 2;
+        int y = (height - h) / 2;
+
+        g.fill(x, y, x + w, y + h, 0xFF1F2A44);
+        g.fill(x + 6, y + 6, x + w - 6, y + h - 6, 0xFFF3F6FA);
+        g.fill(x + 6, y + 6, x + w - 6, y + 40, 0xFF2B4A7A);
+
+        DocFont.drawCentered(g, "ШТРАФЫ", width / 2, y + 11, 0xFFFFFFFF);
+        DocFont.drawCentered(g, "Гражданин: " + target.getName().getString(), width / 2, y + 24, 0xFFE0E0E0);
+
+        ListTag fines = data == null ? new ListTag() : data.getList("Fines", 10);
+        int unpaid = 0;
+        for (int i = 0; i < fines.size(); i++) {
+            if (!fines.getCompound(i).getBoolean("Paid")) unpaid++;
+        }
+        DocFont.draw(g, "Неоплаченных штрафов: " + unpaid, x + 14, y + 48, unpaid > 0 ? 0xFFCC0000 : 0xFF2E7D32);
+
+        if (fines.isEmpty()) {
+            DocFont.drawCentered(g, "Штрафов нет", width / 2, height / 2, 0xFF333333);
+            return;
+        }
+
+        int lineY = y + 64;
+        int maxLines = Math.max(1, (h - 80) / 14);
+        int textMaxW = w - 28;
+        for (int i = 0; i < fines.size(); i++) {
+            if (i >= maxLines) {
+                DocFont.draw(g, "... и ещё " + (fines.size() - maxLines), x + 14, lineY, 0xFF333333);
+                break;
+            }
+            CompoundTag f = fines.getCompound(i);
+            boolean paid = f.getBoolean("Paid");
+            String text = "• " + f.getString("Article") + " | " + f.getString("Amount") + "р | "
+                    + f.getString("Date") + (paid ? " [оплачен]" : " [НЕ ОПЛАЧЕН]");
+            DocFont.draw(g, trim(text, textMaxW), x + 14, lineY, paid ? 0xFF2E7D32 : 0xFFCC0000);
+            lineY += 14;
+        }
+    }
+
+    @Override
+    public boolean isPauseScreen() { return false; }
+}

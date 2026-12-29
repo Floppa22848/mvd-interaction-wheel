@@ -1,7 +1,9 @@
 package com.mvd.wheel.client.gui;
 
 import com.mvd.wheel.client.ClientDocCache;
+import com.mvd.wheel.client.DocFont;
 import com.mvd.wheel.utils.DocValidator;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.PlayerFaceRenderer;
 import net.minecraft.client.gui.screens.Screen;
@@ -14,14 +16,16 @@ import net.minecraft.world.entity.player.Player;
 
 public class DocumentScreen extends Screen {
     private final Player target;
-    private final int docType; // 0 passport, 1 license, 2 weapon
+    private final int docType;
     private CompoundTag data;
+    private ResourceLocation skin;
 
     public DocumentScreen(Player target, int docType) {
         super(Component.literal(switch (docType) {
             case 0 -> "Паспорт РФ";
             case 1 -> "Водительское удостоверение";
             case 2 -> "Лицензия на оружие";
+            case 3 -> "Удостоверение Гос. Служащего";
             default -> "Документ";
         }));
         this.target = target;
@@ -36,123 +40,130 @@ public class DocumentScreen extends Screen {
                 case 0 -> all.getCompound("Passport");
                 case 1 -> all.getCompound("License");
                 case 2 -> all.getCompound("WeaponLicense");
+                case 3 -> all.getCompound("GovId");
                 default -> all.getCompound("Passport");
             };
         }
+        if (target instanceof AbstractClientPlayer acp) {
+            skin = acp.getSkinTextureLocation();
+        } else {
+            skin = DefaultPlayerSkin.getDefaultSkin(target.getUUID());
+        }
     }
 
-    private ResourceLocation getSkin() {
-        if (target instanceof AbstractClientPlayer acp) return acp.getSkinTextureLocation();
-        return DefaultPlayerSkin.getDefaultSkin(target.getUUID());
+    private String trim(String s, int maxWidth) {
+        return Minecraft.getInstance().font.plainSubstrByWidth(s, maxWidth);
     }
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         renderBackground(g);
-        int w = Math.min(380, width - 16);
-        int h = Math.min(270, height - 16);
+        int w = Math.min(400, width - 16);
+        int h = Math.min(280, height - 16);
         int x = (width - w) / 2;
         int y = (height - h) / 2;
 
+        int outer, inner, header;
+        String title1, title2;
         if (docType == 0) {
-            // Passport: dark burgundy cover + paper inside
-            g.fill(x, y, x + w, y + h, 0xFF6B1E1E);
-            g.fill(x + 6, y + 6, x + w - 6, y + h - 6, 0xFFF3E9D2);
-            g.fill(x + 6, y + 6, x + w - 6, y + 38, 0xFF7A2020);
-            g.drawCenteredString(font, "РОССИЙСКАЯ ФЕДЕРАЦИЯ", width / 2, y + 11, 0xFFF3E9D2);
-            g.drawCenteredString(font, "ПАСПОРТ ГРАЖДАНИНА РФ", width / 2, y + 24, 0xFFFFFFFF);
+            outer = 0xFF6B1E1E; inner = 0xFFF3E9D2; header = 0xFF7A2020;
+            title1 = "РОССИЙСКАЯ ФЕДЕРАЦИЯ"; title2 = "ПАСПОРТ ГРАЖДАНИНА РФ";
         } else if (docType == 1) {
-            // License: readable light card
-            g.fill(x, y, x + w, y + h, 0xFF1C4F82);
-            g.fill(x + 6, y + 6, x + w - 6, y + h - 6, 0xFFF8FBFF);
-            g.fill(x + 6, y + 6, x + w - 6, y + 38, 0xFF2B6CB0);
-            g.drawCenteredString(font, "РОССИЙСКАЯ ФЕДЕРАЦИЯ", width / 2, y + 11, 0xFFFFFFFF);
-            g.drawCenteredString(font, "ВОДИТЕЛЬСКОЕ УДОСТОВЕРЕНИЕ", width / 2, y + 24, 0xFFFFFFFF);
+            outer = 0xFF1C4F82; inner = 0xFFF8FBFF; header = 0xFF2B6CB0;
+            title1 = "РОССИЙСКАЯ ФЕДЕРАЦИЯ"; title2 = "ВОДИТЕЛЬСКОЕ УДОСТОВЕРЕНИЕ";
+        } else if (docType == 2) {
+            outer = 0xFF3B4A3F; inner = 0xFFF2F5EE; header = 0xFF344E41;
+            title1 = "РОССИЙСКАЯ ФЕДЕРАЦИЯ"; title2 = "ЛИЦЕНЗИЯ НА ОРУЖИЕ";
         } else {
-            // Weapon license
-            g.fill(x, y, x + w, y + h, 0xFF3B4A3F);
-            g.fill(x + 6, y + 6, x + w - 6, y + h - 6, 0xFFF2F5EE);
-            g.fill(x + 6, y + 6, x + w - 6, y + 38, 0xFF344E41);
-            g.drawCenteredString(font, "РОССИЙСКАЯ ФЕДЕРАЦИЯ", width / 2, y + 11, 0xFFE8F5E9);
-            g.drawCenteredString(font, "ЛИЦЕНЗИЯ НА ОРУЖИЕ", width / 2, y + 24, 0xFFFFFFFF);
+            outer = 0xFF1F3A5F; inner = 0xFFF0F4F8; header = 0xFF2C5282;
+            title1 = "РОССИЙСКАЯ ФЕДЕРАЦИЯ"; title2 = "УДОСТОВЕРЕНИЕ ГОС. СЛУЖАЩЕГО";
         }
 
-        // Photo frame (top right)
+        g.fill(x, y, x + w, y + h, outer);
+        g.fill(x + 6, y + 6, x + w - 6, y + h - 6, inner);
+        g.fill(x + 6, y + 6, x + w - 6, y + 40, header);
+
+        DocFont.drawCentered(g, title1, width / 2, y + 11, 0xFFFFFFFF);
+        DocFont.drawCentered(g, title2, width / 2, y + 24, 0xFFFFFFFF);
+
+        if (data == null || data.isEmpty()) {
+            DocFont.drawCentered(g, "Нет данных", width / 2, height / 2, 0xFF333333);
+            return;
+        }
+
         int faceSize = 28;
         int faceX = x + w - faceSize - 14;
         int faceY = y + 44;
         g.fill(faceX - 2, faceY - 2, faceX + faceSize + 2, faceY + faceSize + 2, 0xFF222222);
-        PlayerFaceRenderer.draw(g, getSkin(), faceX, faceY, faceSize);
-
-        if (data == null || data.isEmpty()) {
-            g.drawCenteredString(font, "Нет данных", width / 2, height / 2, 0xFF333333);
-            return;
-        }
+        PlayerFaceRenderer.draw(g, skin, faceX, faceY, faceSize);
 
         int textCol = 0xFF1A1A1A;
-        int line = y + 46;
+        int textMaxW = w - faceSize - 48;
+        int line = y + 48;
         boolean expired = false;
 
         if (docType == 0) {
-            draw(g, x + 14, line, "Серия: " + data.getString("Series"), textCol); line += 16;
-            draw(g, x + 14, line, "Фамилия: " + data.getString("Surname"), textCol); line += 16;
-            draw(g, x + 14, line, "Имя: " + data.getString("Name"), textCol); line += 16;
-            draw(g, x + 14, line, "Отчество: " + data.getString("Patronymic"), textCol); line += 16;
-            draw(g, x + 14, line, "Пол: " + data.getString("Gender"), textCol); line += 16;
-            draw(g, x + 14, line, "Дата рождения: " + data.getString("BirthDate"), textCol); line += 16;
-            draw(g, x + 14, line, "Место рождения: " + data.getString("BirthPlace"), textCol); line += 16;
-            draw(g, x + 14, line, "Кем выдан: " + data.getString("IssuedBy"), textCol); line += 16;
-            draw(g, x + 14, line, "Дата выдачи: " + data.getString("IssueDate"), textCol); line += 16;
-            draw(g, x + 14, line, "Срок действия: бессрочно", textCol);
+            DocFont.draw(g, trim("Серия: " + data.getString("Series"), textMaxW), x + 14, line, textCol); line += 15;
+            DocFont.draw(g, trim("Фамилия: " + data.getString("Surname"), textMaxW), x + 14, line, textCol); line += 15;
+            DocFont.draw(g, trim("Имя: " + data.getString("Name"), textMaxW), x + 14, line, textCol); line += 15;
+            DocFont.draw(g, trim("Отчество: " + data.getString("Patronymic"), textMaxW), x + 14, line, textCol); line += 15;
+            DocFont.draw(g, trim("Пол: " + data.getString("Gender"), textMaxW), x + 14, line, textCol); line += 15;
+            DocFont.draw(g, trim("Дата рождения: " + data.getString("BirthDate"), textMaxW), x + 14, line, textCol); line += 15;
+            DocFont.draw(g, trim("Место рождения: " + data.getString("BirthPlace"), textMaxW), x + 14, line, textCol); line += 15;
+            DocFont.draw(g, trim("Кем выдан: " + data.getString("IssuedBy"), textMaxW), x + 14, line, textCol); line += 15;
+            DocFont.draw(g, trim("Дата выдачи: " + data.getString("IssueDate"), textMaxW), x + 14, line, textCol); line += 15;
+            DocFont.draw(g, "Срок действия: бессрочно", x + 14, line, textCol);
         } else if (docType == 1) {
             expired = DocValidator.isExpired(data.getString("ExpiryDate"));
-            draw(g, x + 14, line, "Серия/номер: " + data.getString("Series"), textCol); line += 18;
-            draw(g, x + 14, line, "ФИО: " + data.getString("FullName"), textCol); line += 18;
-            draw(g, x + 14, line, "Дата рождения: " + data.getString("BirthDate"), textCol); line += 18;
-            draw(g, x + 14, line, "Категории: " + data.getString("Categories"), textCol); line += 18;
-            draw(g, x + 14, line, "Дата выдачи: " + data.getString("IssueDate"), textCol); line += 18;
-            draw(g, x + 14, line, "Действительно до: " + data.getString("ExpiryDate"),
-                    expired ? 0xFFCC0000 : textCol); line += 18;
-            draw(g, x + 14, line, "Кем выдано: " + data.getString("IssuedBy"), textCol);
+            DocFont.draw(g, trim("Серия/номер: " + data.getString("Series"), textMaxW), x + 14, line, textCol); line += 17;
+            DocFont.draw(g, trim("ФИО: " + data.getString("FullName"), textMaxW), x + 14, line, textCol); line += 17;
+            DocFont.draw(g, trim("Дата рождения: " + data.getString("BirthDate"), textMaxW), x + 14, line, textCol); line += 17;
+            DocFont.draw(g, trim("Категории: " + data.getString("Categories"), textMaxW), x + 14, line, textCol); line += 17;
+            DocFont.draw(g, trim("Дата выдачи: " + data.getString("IssueDate"), textMaxW), x + 14, line, textCol); line += 17;
+            DocFont.draw(g, trim("Действительно до: " + data.getString("ExpiryDate"), textMaxW), x + 14, line,
+                    expired ? 0xFFCC0000 : textCol); line += 17;
+            DocFont.draw(g, trim("Кем выдано: " + data.getString("IssuedBy"), textMaxW), x + 14, line, textCol);
+        } else if (docType == 2) {
+            expired = DocValidator.isExpired(data.getString("ExpiryDate"));
+            DocFont.draw(g, trim("Серия/номер: " + data.getString("Series"), textMaxW), x + 14, line, textCol); line += 17;
+            DocFont.draw(g, trim("ФИО: " + data.getString("FullName"), textMaxW), x + 14, line, textCol); line += 17;
+            DocFont.draw(g, trim("Дата рождения: " + data.getString("BirthDate"), textMaxW), x + 14, line, textCol); line += 17;
+            DocFont.draw(g, trim("Тип оружия: " + data.getString("WeaponType"), textMaxW), x + 14, line, textCol); line += 17;
+            DocFont.draw(g, trim("Дата выдачи: " + data.getString("IssueDate"), textMaxW), x + 14, line, textCol); line += 17;
+            DocFont.draw(g, trim("Действительно до: " + data.getString("ExpiryDate"), textMaxW), x + 14, line,
+                    expired ? 0xFFCC0000 : textCol); line += 17;
+            DocFont.draw(g, trim("Кем выдано: " + data.getString("IssuedBy"), textMaxW), x + 14, line, textCol);
         } else {
             expired = DocValidator.isExpired(data.getString("ExpiryDate"));
-            draw(g, x + 14, line, "Серия/номер: " + data.getString("Series"), textCol); line += 18;
-            draw(g, x + 14, line, "ФИО: " + data.getString("FullName"), textCol); line += 18;
-            draw(g, x + 14, line, "Дата рождения: " + data.getString("BirthDate"), textCol); line += 18;
-            draw(g, x + 14, line, "Тип оружия: " + data.getString("WeaponType"), textCol); line += 18;
-            draw(g, x + 14, line, "Дата выдачи: " + data.getString("IssueDate"), textCol); line += 18;
-            draw(g, x + 14, line, "Действительно до: " + data.getString("ExpiryDate"),
+            DocFont.draw(g, trim("ФИО: " + data.getString("FullName"), textMaxW), x + 14, line, textCol); line += 18;
+            DocFont.draw(g, trim("Служба: " + data.getString("Service"), textMaxW), x + 14, line, textCol); line += 18;
+            DocFont.draw(g, trim("Выдан: " + data.getString("IssueDate"), textMaxW), x + 14, line, textCol); line += 18;
+            DocFont.draw(g, trim("Действителен до: " + data.getString("ExpiryDate"), textMaxW), x + 14, line,
                     expired ? 0xFFCC0000 : textCol); line += 18;
-            draw(g, x + 14, line, "Кем выдано: " + data.getString("IssuedBy"), textCol);
+            DocFont.draw(g, trim("Звание: " + data.getString("Rank"), textMaxW), x + 14, line, textCol);
         }
 
-        // Stamp
-        int stampX = x + w - 86;
-        int stampY = y + h - 64;
+        String stampText;
+        int stampColor;
         if (docType == 0) {
-            drawStamp(g, stampX, stampY, "МВД РФ", 0xCCB22222);
-        } else if (docType == 1) {
-            if (expired) drawStamp(g, stampX, stampY, "ПРОСРОЧЕНО", 0xFFCC0000);
-            else drawStamp(g, stampX, stampY, "ДЕЙСТВИТЕЛЬНО", 0xCC2E7D32);
+            stampText = "МВД РФ"; stampColor = 0xFFB22222;
+        } else if (expired) {
+            stampText = "ПРОСРОЧЕНО"; stampColor = 0xFFCC0000;
+        } else if (docType == 2) {
+            stampText = "РАЗРЕШЕНО"; stampColor = 0xFF2E7D32;
         } else {
-            if (expired) drawStamp(g, stampX, stampY, "ПРОСРОЧЕНО", 0xFFCC0000);
-            else drawStamp(g, stampX, stampY, "РАЗРЕШЕНО", 0xCC2E7D32);
+            stampText = "ДЕЙСТВИТЕЛЬНО"; stampColor = 0xFF2E7D32;
         }
 
-        // Owner line
-        g.drawCenteredString(font, "Владелец: " + target.getName().getString(),
+        int tw = DocFont.width(stampText) + 8;
+        int sx = x + w - tw - 14;
+        int sy = y + h - 64;
+        g.fill(sx, sy, sx + tw, sy + 18, 0x22000000);
+        UiStyle.drawBorder(g, sx, sy, tw, 18, stampColor);
+        DocFont.draw(g, stampText, sx + 4, sy + 5, stampColor);
+
+        DocFont.drawCentered(g, "Владелец: " + target.getName().getString(),
                 width / 2, y + h - 18, 0xFF333333);
-    }
-
-    private void drawStamp(GuiGraphics g, int x, int y, String text, int color) {
-        int tw = font.width(text) + 8;
-        g.fill(x, y, x + tw, y + 18, (color & 0x00FFFFFF) | 0x22000000);
-        UiStyle.drawBorder(g, x, y, tw, 18, color);
-        g.drawString(font, text, x + 4, y + 5, color);
-    }
-
-    private void draw(GuiGraphics g, int x, int y, String text, int color) {
-        g.drawString(font, text, x, y, color);
     }
 
     @Override

@@ -58,6 +58,12 @@ public class TabletDocEditScreen extends Screen {
             "Series", "FullName", "BirthDate", "WeaponType",
             "IssueDate", "ExpiryDate", "IssuedBy"
     };
+    private static final String[] GOV_LABELS = {
+            "ФИО", "Служба", "Выдан (дата)", "Действителен до", "Звание"
+    };
+    private static final String[] GOV_KEYS = {
+            "FullName", "Service", "IssueDate", "ExpiryDate", "Rank"
+    };
 
     public TabletDocEditScreen(List<UUID> uuids, List<String> names, UUID targetUuid, String targetName, int docType) {
         super(Component.literal("База данных МВД РФ — " + titleFor(docType)));
@@ -68,11 +74,14 @@ public class TabletDocEditScreen extends Screen {
         this.docType = docType;
     }
 
+    public void setError(String msg) { this.errorMsg = msg; }
+
     private static String titleFor(int docType) {
         return switch (docType) {
             case 0 -> "Паспорт";
             case 1 -> "Права";
             case 2 -> "Лицензия на оружие";
+            case 3 -> "Удостоверение Гос. Служащего";
             default -> "Документ";
         };
     }
@@ -82,6 +91,7 @@ public class TabletDocEditScreen extends Screen {
             case 0 -> PASSPORT_LABELS;
             case 1 -> LICENSE_LABELS;
             case 2 -> WEAPON_LABELS;
+            case 3 -> GOV_LABELS;
             default -> PASSPORT_LABELS;
         };
     }
@@ -91,6 +101,7 @@ public class TabletDocEditScreen extends Screen {
             case 0 -> PASSPORT_KEYS;
             case 1 -> LICENSE_KEYS;
             case 2 -> WEAPON_KEYS;
+            case 3 -> GOV_KEYS;
             default -> PASSPORT_KEYS;
         };
     }
@@ -100,6 +111,7 @@ public class TabletDocEditScreen extends Screen {
             case 0 -> "Passport";
             case 1 -> "License";
             case 2 -> "WeaponLicense";
+            case 3 -> "GovId";
             default -> "Passport";
         };
     }
@@ -109,6 +121,7 @@ public class TabletDocEditScreen extends Screen {
             case 0 -> "DraftPassport";
             case 1 -> "DraftLicense";
             case 2 -> "DraftWeapon";
+            case 3 -> "DraftGovId";
             default -> "DraftPassport";
         };
     }
@@ -159,7 +172,12 @@ public class TabletDocEditScreen extends Screen {
     }
 
     public void onDataReceived(UUID target, CompoundTag data) {
-        if (targetUuid.equals(target)) fillFrom(data);
+        if (targetUuid.equals(target)) {
+            fillFrom(data);
+            errorMsg = "";
+            pendingOverwrite = false;
+            if (saveBtn != null) saveBtn.setMessage(Component.literal("Сохранить"));
+        }
     }
 
     private void fillFrom(CompoundTag all) {
@@ -217,6 +235,7 @@ public class TabletDocEditScreen extends Screen {
             case 0 -> DocValidator.validatePassport(tag);
             case 1 -> DocValidator.validateLicense(tag);
             case 2 -> DocValidator.validateWeapon(tag);
+            case 3 -> DocValidator.validateGovId(tag);
             default -> null;
         };
     }

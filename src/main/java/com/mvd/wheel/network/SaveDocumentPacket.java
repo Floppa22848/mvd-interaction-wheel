@@ -13,7 +13,7 @@ import java.util.function.Supplier;
 
 public class SaveDocumentPacket {
     private final UUID target;
-    private final int docType; // 0 passport, 1 license, 2 weapon
+    private final int docType;
     private final CompoundTag data;
 
     public SaveDocumentPacket(UUID target, int docType, CompoundTag data) {
@@ -43,6 +43,7 @@ public class SaveDocumentPacket {
                 case 0 -> DocValidator.validatePassport(p.data);
                 case 1 -> DocValidator.validateLicense(p.data);
                 case 2 -> DocValidator.validateWeapon(p.data);
+                case 3 -> DocValidator.validateGovId(p.data);
                 default -> "Неизвестный документ";
             };
             if (error != null) {
@@ -55,6 +56,7 @@ public class SaveDocumentPacket {
                 if (p.docType == 0) { docs.setPassport(p.data); docs.setDraftPassport(new CompoundTag()); }
                 if (p.docType == 1) { docs.setLicense(p.data); docs.setDraftLicense(new CompoundTag()); }
                 if (p.docType == 2) { docs.setWeaponLicense(p.data); docs.setDraftWeapon(new CompoundTag()); }
+                if (p.docType == 3) { docs.setGovId(p.data); docs.setDraftGovId(new CompoundTag()); }
                 ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> sender),
                         new WheelDataPacket(p.target, docs.serializeNBT()));
             });

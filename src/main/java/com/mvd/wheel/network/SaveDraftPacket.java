@@ -38,8 +38,9 @@ public class SaveDraftPacket {
             if (target == null) return;
             target.getCapability(ModCapabilities.PLAYER_DOCS).ifPresent(docs -> {
                 if (p.docType == 0) docs.setDraftPassport(p.data);
-                if (p.docType == 1) docs.setDraftLicense(p.data);
-                if (p.docType == 2) docs.setDraftWeapon(p.data);
+                else if (p.docType == 1) docs.setDraftLicense(p.data);
+                else if (p.docType == 2) docs.setDraftWeapon(p.data);
+                else if (p.docType == 3) docs.setDraftGovId(p.data);
             });
         });
         ctx.get().setPacketHandled(true);

@@ -35,35 +35,42 @@ public class TabletDocSelectScreen extends Screen {
         playerData = ClientDocCache.get(targetUuid);
         ModNetwork.CHANNEL.sendToServer(new RequestWheelDataPacket(targetUuid));
 
-        panelW = Math.min(360, width - 16);
-        panelH = Math.min(270, height - 16);
+        panelW = Math.min(380, width - 16);
+        panelH = height - 16;
         panelX = (width - panelW) / 2;
-        panelY = (height - panelH) / 2;
+        panelY = 8;
 
         int cx = width / 2;
-        int bw = Math.min(280, panelW - 24);
-        int startY = panelY + 84;
-        int step = 26;
+        int bw = Math.min(290, panelW - 24);
+        int startY = panelY + 108;
+        int step = Math.min(24, Math.max(16, (panelH - 150) / 5));
+        int btnH = Math.min(20, step - 4);
 
-        addRenderableWidget(new StyledButton(cx - bw / 2, startY, bw, 22,
+        addRenderableWidget(new StyledButton(cx - bw / 2, startY, bw, btnH,
                 Component.literal("Паспорт РФ"), b -> {
             ClientSoundHelper.playPageTurn();
             Minecraft.getInstance().setScreen(new TabletDocEditScreen(uuids, names, targetUuid, targetName, 0));
         }));
 
-        addRenderableWidget(new StyledButton(cx - bw / 2, startY + step, bw, 22,
+        addRenderableWidget(new StyledButton(cx - bw / 2, startY + step, bw, btnH,
                 Component.literal("Водительское удостоверение"), b -> {
             ClientSoundHelper.playPageTurn();
             Minecraft.getInstance().setScreen(new TabletDocEditScreen(uuids, names, targetUuid, targetName, 1));
         }));
 
-        addRenderableWidget(new StyledButton(cx - bw / 2, startY + step * 2, bw, 22,
+        addRenderableWidget(new StyledButton(cx - bw / 2, startY + step * 2, bw, btnH,
                 Component.literal("Лицензия на оружие"), b -> {
             ClientSoundHelper.playPageTurn();
             Minecraft.getInstance().setScreen(new TabletDocEditScreen(uuids, names, targetUuid, targetName, 2));
         }));
 
-        addRenderableWidget(new StyledButton(cx - bw / 2, startY + step * 3, bw, 22,
+        addRenderableWidget(new StyledButton(cx - bw / 2, startY + step * 3, bw, btnH,
+                Component.literal("Удостоверение Гос. Служащего"), b -> {
+            ClientSoundHelper.playPageTurn();
+            Minecraft.getInstance().setScreen(new TabletDocEditScreen(uuids, names, targetUuid, targetName, 3));
+        }));
+
+        addRenderableWidget(new StyledButton(cx - bw / 2, startY + step * 4, bw, btnH,
                 Component.literal("Штрафы"), b -> {
             ClientSoundHelper.playPageTurn();
             Minecraft.getInstance().setScreen(new TabletFinesScreen(uuids, names, targetUuid, targetName));
@@ -80,27 +87,41 @@ public class TabletDocSelectScreen extends Screen {
         if (targetUuid.equals(target)) playerData = data;
     }
 
+    private void drawStatus(GuiGraphics g, int x, int y, String label, String value, int color) {
+        g.drawString(font, label, x, y, UiStyle.TEXT_WHITE);
+        g.drawString(font, value, x + font.width(label), y, color);
+    }
+
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         renderBackground(g);
         UiStyle.drawPanel(g, panelX, panelY, panelW, panelH);
 
         g.drawCenteredString(font, "База данных МВД РФ", width / 2, panelY + 8, UiStyle.CYAN);
-        g.drawCenteredString(font, "Гражданин: " + targetName, width / 2, panelY + 36, UiStyle.TEXT_YELLOW);
+        g.drawCenteredString(font, "Гражданин: " + targetName, width / 2, panelY + 34, UiStyle.TEXT_YELLOW);
 
         boolean hasPassport = playerData != null && !playerData.getCompound("Passport").isEmpty();
         boolean hasLicense = playerData != null && !playerData.getCompound("License").isEmpty();
         boolean hasWeapon = playerData != null && !playerData.getCompound("WeaponLicense").isEmpty();
+        boolean hasGov = playerData != null && !playerData.getCompound("GovId").isEmpty();
         boolean licExpired = hasLicense && DocValidator.isExpired(playerData.getCompound("License").getString("ExpiryDate"));
         boolean wepExpired = hasWeapon && DocValidator.isExpired(playerData.getCompound("WeaponLicense").getString("ExpiryDate"));
+        boolean govExpired = hasGov && DocValidator.isExpired(playerData.getCompound("GovId").getString("ExpiryDate"));
 
-        String pStatus = hasPassport ? "§aзаполнен" : "§7отсутствует";
-        String lStatus = hasLicense ? (licExpired ? "§cПРОСРОЧЕНЫ" : "§aзаполнены") : "§7отсутствуют";
-        String wStatus = hasWeapon ? (wepExpired ? "§cПРОСРОЧЕНА" : "§aзаполнена") : "§7отсутствует";
-
-        g.drawString(font, "Паспорт: " + pStatus, panelX + 16, panelY + 52, UiStyle.TEXT_WHITE);
-        g.drawString(font, "Права: " + lStatus, panelX + 16, panelY + 64, UiStyle.TEXT_WHITE);
-        g.drawString(font, "Лицензия на оружие: " + wStatus, panelX + 16, panelY + 76, UiStyle.TEXT_WHITE);
+        int x = panelX + 16;
+        int y = panelY + 52;
+        drawStatus(g, x, y, "Паспорт: ",
+                hasPassport ? "заполнен" : "отсутствует",
+                hasPassport ? UiStyle.TEXT_GREEN : UiStyle.TEXT_DIM); y += 12;
+        drawStatus(g, x, y, "Права: ",
+                hasLicense ? (licExpired ? "ПРОСРОЧЕНЫ" : "заполнены") : "отсутствуют",
+                hasLicense ? (licExpired ? UiStyle.TEXT_RED : UiStyle.TEXT_GREEN) : UiStyle.TEXT_DIM); y += 12;
+        drawStatus(g, x, y, "Лицензия на оружие: ",
+                hasWeapon ? (wepExpired ? "ПРОСРОЧЕНА" : "заполнена") : "отсутствует",
+                hasWeapon ? (wepExpired ? UiStyle.TEXT_RED : UiStyle.TEXT_GREEN) : UiStyle.TEXT_DIM); y += 12;
+        drawStatus(g, x, y, "Удостоверение: ",
+                hasGov ? (govExpired ? "ПРОСРОЧЕНО" : "заполнено") : "отсутствует",
+                hasGov ? (govExpired ? UiStyle.TEXT_RED : UiStyle.TEXT_GREEN) : UiStyle.TEXT_DIM);
 
         super.render(g, mouseX, mouseY, partialTick);
     }

@@ -1,25 +1,39 @@
 package com.mvd.wheel.network;
+
 import com.mvd.wheel.capability.ModCapabilities;
+import com.mvd.wheel.world.MvdWorldData;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.network.NetworkEvent;
 import net.minecraftforge.network.PacketDistributor;
+
 import java.util.UUID;
 import java.util.function.Supplier;
+
 public class RequestWheelDataPacket {
     private final UUID target;
+
     public RequestWheelDataPacket(UUID target) { this.target = target; }
+
     public static void encode(RequestWheelDataPacket p, FriendlyByteBuf buf) { buf.writeUUID(p.target); }
+
     public static RequestWheelDataPacket decode(FriendlyByteBuf buf) { return new RequestWheelDataPacket(buf.readUUID()); }
+
     public static void handle(RequestWheelDataPacket p, Supplier<NetworkEvent.Context> ctx) {
         ctx.get().enqueueWork(() -> {
             ServerPlayer sender = ctx.get().getSender();
             if (sender == null) return;
             ServerPlayer target = sender.server.getPlayerList().getPlayer(p.target);
             if (target == null) return;
-            target.getCapability(ModCapabilities.PLAYER_DOCS).ifPresent(docs ->
-                ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> sender), new WheelDataPacket(p.target, docs.serializeNBT()))
-            );
+            target.getCapability(ModCapabilities.PLAYER_DOCS).ifPresent(docs -> {
+                CompoundTag data = docs.serializeNBT();
+                MvdWorldData wd = MvdWorldData.get(sender.server);
+                data.putBoolean("Wanted", wd.isWanted(target.getUUID()));
+                String reason = wd.getWantedReason(target.getUUID());
+                data.putString("WantedReason", reason == null ? "" : reason);
+                ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> sender), new WheelDataPacket(p.target, data));
+            });
         });
         ctx.get().setPacketHandled(true);
     }

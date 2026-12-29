@@ -35,5 +35,26 @@ public class ModNetwork {
         CHANNEL.registerMessage(id++, FinePacket.class,
                 FinePacket::encode, FinePacket::decode,
                 FinePacket::handle);
+        CHANNEL.registerMessage(id++, RequestDocViewPacket.class,
+                RequestDocViewPacket::encode, RequestDocViewPacket::decode,
+                RequestDocViewPacket::handle);
+        CHANNEL.registerMessage(id++, DocConsentPacket.class,
+                DocConsentPacket::encode, DocConsentPacket::decode,
+                DocConsentPacket::handle);
+        CHANNEL.registerMessage(id++, DocConsentResponsePacket.class,
+                DocConsentResponsePacket::encode, DocConsentResponsePacket::decode,
+                DocConsentResponsePacket::handle);
+        CHANNEL.registerMessage(id++, DocViewResultPacket.class,
+                DocViewResultPacket::encode, DocViewResultPacket::decode,
+                DocViewResultPacket::handle);
+        CHANNEL.registerMessage(id++, WantedListRequestPacket.class,
+                WantedListRequestPacket::encode, WantedListRequestPacket::decode,
+                WantedListRequestPacket::handle);
+        CHANNEL.registerMessage(id++, WantedListPacket.class,
+                WantedListPacket::encode, WantedListPacket::decode,
+                WantedListPacket::handle);
+        CHANNEL.registerMessage(id++, WantedActionPacket.class,
+                WantedActionPacket::encode, WantedActionPacket::decode,
+                WantedActionPacket::handle);
     }
 }

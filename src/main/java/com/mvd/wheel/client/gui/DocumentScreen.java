@@ -29,14 +29,16 @@ public class DocumentScreen extends Screen {
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         renderBackground(g);
-        int x = width / 2 - 170, y = height / 2 - 115;
-        int w = 340, h = 230;
+        int w = Math.min(340, width - 20);
+        int h = 230;
+        int x = (width - w) / 2;
+        int y = (height - h) / 2;
 
         if (passport) {
             g.fill(x, y, x + w, y + h, 0xFF7A1212);
             g.fill(x + 8, y + 8, x + w - 8, y + h - 8, 0xFF9E1B1B);
             g.drawCenteredString(font, "РОССИЙСКАЯ ФЕДЕРАЦИЯ", width / 2, y + 14, 0xFFD4AF37);
-            g.drawCenteredString(font, "ПАСПОРТ ГРАЖДАНИНА РФ", width / 2, y + 28, 0xFFFFFF);
+            g.drawCenteredString(font, "ПАСПОРТ ГРАЖДАНИНА РФ", width / 2, y + 28, 0xFFFFFFFF);
         } else {
             g.fill(x, y, x + w, y + h, 0xFF2B6CB0);
             g.fill(x + 8, y + 8, x + w - 8, y + h - 8, 0xFFF0F4F8);
@@ -45,31 +47,31 @@ public class DocumentScreen extends Screen {
         }
 
         if (data == null || data.isEmpty()) {
-            g.drawCenteredString(font, "Нет данных", width / 2, height / 2, passport ? 0xFFFFFF : 0xFF000000);
+            g.drawCenteredString(font, "Нет данных", width / 2, height / 2, passport ? 0xFFFFFFFF : 0xFF000000);
             return;
         }
 
-        int textCol = passport ? 0xFFFFFF : 0xFF111111;
+        int textCol = passport ? 0xFFFFFFFF : 0xFF111111;
         int line = y + 46;
         if (passport) {
-            draw(g, x + 18, line, "Серия: " + data.getString("Series"), textCol); line += 18;
-            draw(g, x + 18, line, "Фамилия: " + data.getString("Surname"), textCol); line += 18;
-            draw(g, x + 18, line, "Имя: " + data.getString("Name"), textCol); line += 18;
-            draw(g, x + 18, line, "Отчество: " + data.getString("Patronymic"), textCol); line += 18;
-            draw(g, x + 18, line, "Пол: " + data.getString("Gender"), textCol); line += 18;
-            draw(g, x + 18, line, "Дата рождения: " + data.getString("BirthDate"), textCol); line += 18;
-            draw(g, x + 18, line, "Место рождения: " + data.getString("BirthPlace"), textCol); line += 18;
-            draw(g, x + 18, line, "Кем выдан: " + data.getString("IssuedBy"), textCol); line += 18;
-            draw(g, x + 18, line, "Дата выдачи: " + data.getString("IssueDate"), textCol); line += 18;
-            draw(g, x + 18, line, "Срок действия: бессрочно", textCol);
+            draw(g, x + 16, line, "Серия: " + data.getString("Series"), textCol); line += 18;
+            draw(g, x + 16, line, "Фамилия: " + data.getString("Surname"), textCol); line += 18;
+            draw(g, x + 16, line, "Имя: " + data.getString("Name"), textCol); line += 18;
+            draw(g, x + 16, line, "Отчество: " + data.getString("Patronymic"), textCol); line += 18;
+            draw(g, x + 16, line, "Пол: " + data.getString("Gender"), textCol); line += 18;
+            draw(g, x + 16, line, "Дата рождения: " + data.getString("BirthDate"), textCol); line += 18;
+            draw(g, x + 16, line, "Место рождения: " + data.getString("BirthPlace"), textCol); line += 18;
+            draw(g, x + 16, line, "Кем выдан: " + data.getString("IssuedBy"), textCol); line += 18;
+            draw(g, x + 16, line, "Дата выдачи: " + data.getString("IssueDate"), textCol); line += 18;
+            draw(g, x + 16, line, "Срок действия: бессрочно", textCol);
         } else {
-            draw(g, x + 18, line, "Серия/номер: " + data.getString("Series"), textCol); line += 18;
-            draw(g, x + 18, line, "ФИО: " + data.getString("FullName"), textCol); line += 18;
-            draw(g, x + 18, line, "Дата рождения: " + data.getString("BirthDate"), textCol); line += 18;
-            draw(g, x + 18, line, "Категории: " + data.getString("Categories"), textCol); line += 18;
-            draw(g, x + 18, line, "Дата выдачи: " + data.getString("IssueDate"), textCol); line += 18;
-            draw(g, x + 18, line, "Действительно до: " + data.getString("ExpiryDate"), textCol); line += 18;
-            draw(g, x + 18, line, "Кем выдано: " + data.getString("IssuedBy"), textCol);
+            draw(g, x + 16, line, "Серия/номер: " + data.getString("Series"), textCol); line += 18;
+            draw(g, x + 16, line, "ФИО: " + data.getString("FullName"), textCol); line += 18;
+            draw(g, x + 16, line, "Дата рождения: " + data.getString("BirthDate"), textCol); line += 18;
+            draw(g, x + 16, line, "Категории: " + data.getString("Categories"), textCol); line += 18;
+            draw(g, x + 16, line, "Дата выдачи: " + data.getString("IssueDate"), textCol); line += 18;
+            draw(g, x + 16, line, "Действительно до: " + data.getString("ExpiryDate"), textCol); line += 18;
+            draw(g, x + 16, line, "Кем выдано: " + data.getString("IssuedBy"), textCol);
         }
 
         g.drawCenteredString(font, "Владелец: " + target.getName().getString(), width / 2, y + h - 18, textCol);

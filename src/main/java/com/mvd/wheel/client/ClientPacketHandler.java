@@ -1,7 +1,9 @@
 package com.mvd.wheel.client;
 
+import com.mvd.wheel.client.gui.TabletDocEditScreen;
+import com.mvd.wheel.client.gui.TabletDocSelectScreen;
 import com.mvd.wheel.client.gui.TabletLoginScreen;
-import com.mvd.wheel.client.gui.TabletMainScreen;
+import com.mvd.wheel.client.gui.TabletPlayersScreen;
 import com.mvd.wheel.client.gui.WheelScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.nbt.CompoundTag;
@@ -16,8 +18,10 @@ public class ClientPacketHandler {
             ClientDocCache.set(target, data);
             if (mc.screen instanceof WheelScreen ws && ws.target.getUUID().equals(target)) {
                 ws.onDataReceived();
-            } else if (mc.screen instanceof TabletMainScreen ts) {
-                ts.onPlayerDataReceived(target, data);
+            } else if (mc.screen instanceof TabletDocSelectScreen ds) {
+                ds.onDataReceived(target, data);
+            } else if (mc.screen instanceof TabletDocEditScreen es) {
+                es.onDataReceived(target, data);
             }
         });
     }
@@ -27,7 +31,7 @@ public class ClientPacketHandler {
         mc.execute(() -> {
             if (success) {
                 ClientSoundHelper.playTabletBeep();
-                mc.setScreen(new TabletMainScreen(uuids, names));
+                mc.setScreen(new TabletPlayersScreen(uuids, names));
             } else {
                 ClientSoundHelper.playError();
                 if (mc.screen instanceof TabletLoginScreen ls) {

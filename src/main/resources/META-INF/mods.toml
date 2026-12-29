@@ -4,7 +4,7 @@ license="MIT"
 
 [[mods]]
 modId="mvdwheel"
-version="1.0.8"
+version="1.0.9"
 displayName="MVD Interaction Wheel"
 authors="Floppa22848"
 description='''Колесо взаимодействий с документами (паспорт, права) и КПК МВД.'''

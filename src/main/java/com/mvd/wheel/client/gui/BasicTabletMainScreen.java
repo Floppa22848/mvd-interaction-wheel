@@ -24,8 +24,7 @@ public class BasicTabletMainScreen extends Screen {
     }
     private ResourceLocation skin() {
         var p = Minecraft.getInstance().player;
-        return ((AbstractClientPlayer) p).getSkinTextureLocation();
-        return p != null ? DefaultPlayerSkin.getDefaultSkin(p.getUUID()) : DefaultPlayerSkin.getDefaultSkin();
+        return p != null ? p.getSkinTextureLocation() : DefaultPlayerSkin.getDefaultSkin();
     }
     @Override public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         renderBackground(g); UiStyle.drawPanel(g, panelX, panelY, panelW, panelH);

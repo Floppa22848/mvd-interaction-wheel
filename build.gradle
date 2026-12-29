@@ -3,7 +3,7 @@ plugins {
     id 'idea'
     id 'net.minecraftforge.gradle' version '[6.0,6.2)'
 }
-version = '1.0.8'
+version = '1.0.9'
 group = 'com.mvd.wheel'
 base { archivesName = 'mvdwheel' }
 java.toolchain.languageVersion = JavaLanguageVersion.of(17)

@@ -49,7 +49,8 @@ public class FinePacket {
             docs.put("Fines", fines);
             wd.setDocs(p.target, docs);
             wd.addKnownPlayer(p.target, targetName);
-            if (online != null) var finalDocs = docs; online.getCapability(ModCapabilities.PLAYER_DOCS).ifPresent(d -> d.deserializeNBT(finalDocs));
+            var finalDocs = docs;
+            if (online != null) online.getCapability(ModCapabilities.PLAYER_DOCS).ifPresent(d -> d.deserializeNBT(finalDocs));
             if (!actionName.isEmpty()) wd.addHistory(sender.getName().getString(), sender.getUUID(), targetName, p.target, actionName, details);
             ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> sender), new WheelDataPacket(p.target, docs));
         });

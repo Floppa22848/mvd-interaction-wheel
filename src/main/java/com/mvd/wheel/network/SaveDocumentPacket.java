@@ -59,7 +59,8 @@ public class SaveDocumentPacket {
             docs.put(tagName(p.docType), p.data.copy());
             wd.setDocs(p.target, docs);
             wd.addKnownPlayer(p.target, targetName);
-            if (online != null) var finalDocs = docs; online.getCapability(ModCapabilities.PLAYER_DOCS).ifPresent(d -> d.deserializeNBT(finalDocs));
+            var finalDocs = docs;
+            if (online != null) online.getCapability(ModCapabilities.PLAYER_DOCS).ifPresent(d -> d.deserializeNBT(finalDocs));
             wd.addHistory(sender.getName().getString(), sender.getUUID(), targetName, p.target, "DOC_SAVE", title(p.docType));
             sender.sendSystemMessage(Component.literal("§aДокумент сохранён для " + targetName));
             ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> sender), new WheelDataPacket(p.target, docs));

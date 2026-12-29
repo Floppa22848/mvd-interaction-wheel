@@ -1,0 +1,36 @@
+package com.mvd.wheel.network;
+
+import com.mvd.wheel.capability.ModCapabilities;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraftforge.network.NetworkEvent;
+
+import java.util.UUID;
+import java.util.function.Supplier;
+
+public class RequestWheelDataPacket {
+    private final UUID target;
+
+    public RequestWheelDataPacket(UUID target) { this.target = target; }
+
+    public static void encode(RequestWheelDataPacket p, FriendlyByteBuf buf) {
+        buf.writeUUID(p.target);
+    }
+
+    public static RequestWheelDataPacket decode(FriendlyByteBuf buf) {
+        return new RequestWheelDataPacket(buf.readUUID());
+    }
+
+    public static void handle(RequestWheelDataPacket p, Supplier<NetworkEvent.Context> ctx) {
+        ctx.get().enqueueWork(() -> {
+            ServerPlayer sender = ctx.get().getSender();
+            if (sender == null) return;
+            ServerPlayer target = sender.server.getPlayerList().getPlayer(p.target);
+            if (target == null) return;
+            target.getCapability(ModCapabilities.PLAYER_DOCS).ifPresent(docs ->
+                    ModNetwork.CHANNEL.sendTo(new WheelDataPacket(p.target, docs.serializeNBT()), sender)
+            );
+        });
+        ctx.get().setPacketHandled(true);
+    }
+}

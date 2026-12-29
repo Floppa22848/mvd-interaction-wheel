@@ -1,0 +1,32 @@
+package com.mvd.wheel.utils;
+
+import net.minecraft.nbt.CompoundTag;
+
+public class DocValidator {
+    public static String validatePassport(CompoundTag t) {
+        String series = t.getString("Series").trim();
+        if (!series.matches("\\d{6}")) return "Серия должна быть 6 цифр";
+        if (t.getString("Surname").trim().isEmpty()) return "Укажите фамилию";
+        if (t.getString("Name").trim().isEmpty()) return "Укажите имя";
+        if (!isValidDate(t.getString("BirthDate"))) return "Дата рождения: ДД.ММ.ГГГГ";
+        if (t.getString("BirthPlace").trim().isEmpty()) return "Укажите место рождения";
+        if (t.getString("IssuedBy").trim().isEmpty()) return "Укажите кем выдан";
+        if (!isValidDate(t.getString("IssueDate"))) return "Дата выдачи: ДД.ММ.ГГГГ";
+        return null;
+    }
+
+    public static String validateLicense(CompoundTag t) {
+        if (t.getString("Series").trim().isEmpty()) return "Укажите серию/номер";
+        if (t.getString("FullName").trim().isEmpty()) return "Укажите ФИО";
+        if (!isValidDate(t.getString("BirthDate"))) return "Дата рождения: ДД.ММ.ГГГГ";
+        if (t.getString("Categories").trim().isEmpty()) return "Укажите категории";
+        if (!isValidDate(t.getString("IssueDate"))) return "Дата выдачи: ДД.ММ.ГГГГ";
+        if (!isValidDate(t.getString("ExpiryDate"))) return "Дата окончания: ДД.ММ.ГГГГ";
+        if (t.getString("IssuedBy").trim().isEmpty()) return "Укажите кем выдано";
+        return null;
+    }
+
+    public static boolean isValidDate(String s) {
+        return s != null && s.matches("\\d{2}\\.\\d{2}\\.\\d{4}");
+    }
+}

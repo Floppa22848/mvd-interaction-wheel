@@ -36,7 +36,7 @@ public class AnnulDocumentPacket {
             doc.putString("AnnulReason", p.reason);
             docs.put(tn, doc);
             wd.setDocs(p.target, docs);
-            if (online != null) online.getCapability(ModCapabilities.PLAYER_DOCS).ifPresent(d -> d.deserializeNBT(docs));
+            var finalDocs = docs; if (online != null) online.getCapability(ModCapabilities.PLAYER_DOCS).ifPresent(d -> d.deserializeNBT(finalDocs));
             wd.addKnownPlayer(p.target, targetName);
             wd.addHistory(sender.getName().getString(), sender.getUUID(), targetName, p.target, "DOC_ANNUL", title(p.docType) + ": " + p.reason);
             sender.sendSystemMessage(Component.literal("§eДокумент аннулирован: " + title(p.docType) + " (" + targetName + ")"));

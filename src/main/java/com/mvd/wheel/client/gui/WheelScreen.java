@@ -9,6 +9,7 @@ import com.mvd.wheel.client.ClientDocCache;
 import com.mvd.wheel.client.ClientSoundHelper;
 import com.mvd.wheel.network.ModNetwork;
 import com.mvd.wheel.network.RequestWheelDataPacket;
+import com.mvd.wheel.utils.DocValidator;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.GameRenderer;
@@ -24,11 +25,11 @@ public class WheelScreen extends Screen {
     private static final double[][] SECTORS = {
             {-135, -45}, // 0 Паспорт
             {-45, 45},   // 1 Права
-            {45, 135},   // 2 Закрыть
-            {135, 225}   // 3 Пусто
+            {45, 135},   // 2 Оружие
+            {135, 225}   // 3 Закрыть
     };
-    private static final String[] LABELS = {"Паспорт", "Права", "Закрыть", ""};
-    private static final int[] COLORS = {0xCC3333, 0x2E7D32, 0x555555, 0x333333};
+    private static final String[] LABELS = {"Паспорт", "Права", "Оружие", "Закрыть"};
+    private static final int[] COLORS = {0xAA8B2222, 0xAA1C4F82, 0xAA344E41, 0xAA444444};
 
     public WheelScreen(Player target) {
         super(Component.literal("Колесо взаимодействий"));
@@ -92,17 +93,23 @@ public class WheelScreen extends Screen {
         for (int i = 0; i < SECTORS.length; i++) {
             int col = COLORS[i];
             if (i == hoveredSector) col = (col & 0xFFFFFF) | 0xFF000000;
-            else col = (col & 0xFFFFFF) | 0xAA000000;
             drawSector(g, SECTORS[i][0], SECTORS[i][1], 34, 100, col);
         }
 
         g.drawCenteredString(font, target.getName(), cx, cy - 4, 0xFFFFFF);
 
-        for (int i = 0; i < 3; i++) {
+        CompoundTag all = ClientDocCache.get(target.getUUID());
+        for (int i = 0; i < LABELS.length; i++) {
             double mid = Math.toRadians((SECTORS[i][0] + SECTORS[i][1]) / 2.0);
             int lx = (int) (cx + Math.cos(mid) * 68);
             int ly = (int) (cy + Math.sin(mid) * 68);
+            boolean expired = false;
+            if (all != null && i == 1) expired = DocValidator.isExpired(all.getCompound("License").getString("ExpiryDate"));
+            if (all != null && i == 2) expired = DocValidator.isExpired(all.getCompound("WeaponLicense").getString("ExpiryDate"));
             g.drawCenteredString(font, LABELS[i], lx, ly - 4, 0xFFFFFF);
+            if (expired) {
+                g.drawCenteredString(font, "ПРОСРОЧЕНО", lx, ly + 8, 0xFFFF4444);
+            }
         }
         g.drawCenteredString(font, "Цель: " + target.getName().getString(), cx, 10, 0xAAAAAA);
     }
@@ -111,21 +118,17 @@ public class WheelScreen extends Screen {
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (button == 0) {
             int sec = getSector(mouseX, mouseY);
-            if (sec == 0) {
-                CompoundTag all = ClientDocCache.get(target.getUUID());
-                if (all != null && !all.getCompound("Passport").isEmpty()) {
+            CompoundTag all = ClientDocCache.get(target.getUUID());
+            if (sec >= 0 && sec <= 2) {
+                String tag = sec == 0 ? "Passport" : (sec == 1 ? "License" : "WeaponLicense");
+                if (all != null && !all.getCompound(tag).isEmpty()) {
                     ClientSoundHelper.playPageTurn();
-                    minecraft.setScreen(new DocumentScreen(target, true));
-                } else ClientSoundHelper.playError();
+                    minecraft.setScreen(new DocumentScreen(target, sec));
+                } else {
+                    ClientSoundHelper.playError();
+                }
                 return true;
-            } else if (sec == 1) {
-                CompoundTag all = ClientDocCache.get(target.getUUID());
-                if (all != null && !all.getCompound("License").isEmpty()) {
-                    ClientSoundHelper.playPageTurn();
-                    minecraft.setScreen(new DocumentScreen(target, false));
-                } else ClientSoundHelper.playError();
-                return true;
-            } else if (sec == 2) {
+            } else if (sec == 3) {
                 onClose();
                 return true;
             }

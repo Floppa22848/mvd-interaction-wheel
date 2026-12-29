@@ -1,8 +1,12 @@
 package com.mvd.wheel.utils;
 
 import net.minecraft.nbt.CompoundTag;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 
 public class DocValidator {
+    private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("dd.MM.yyyy");
+
     public static String validatePassport(CompoundTag t) {
         String series = t.getString("Series").trim();
         if (!series.matches("\\d{6}")) return "Серия должна быть 6 цифр";
@@ -46,6 +50,22 @@ public class DocValidator {
     }
 
     public static boolean isValidDate(String s) {
-        return s != null && s.matches("\\d{2}\\.\\d{2}\\.\\d{4}");
+        if (s == null || !s.matches("\\d{2}\\.\\d{2}\\.\\d{4}")) return false;
+        try {
+            LocalDate.parse(s.trim(), DATE_FMT);
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    public static boolean isExpired(String s) {
+        if (!isValidDate(s)) return false;
+        try {
+            LocalDate date = LocalDate.parse(s.trim(), DATE_FMT);
+            return date.isBefore(LocalDate.now());
+        } catch (Exception e) {
+            return false;
+        }
     }
 }

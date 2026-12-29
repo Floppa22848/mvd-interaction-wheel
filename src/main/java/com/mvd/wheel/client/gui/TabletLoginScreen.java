@@ -21,21 +21,21 @@ public class TabletLoginScreen extends Screen {
 
     @Override
     protected void init() {
-        panelW = Math.min(360, width - 24);
-        panelH = 200;
+        panelW = Math.min(360, width - 20);
+        panelH = 180;
         panelX = (width - panelW) / 2;
         panelY = (height - panelH) / 2;
 
         fieldW = Math.min(240, panelW - 40);
         fieldX = (width - fieldW) / 2;
-        fieldY = panelY + 92;
+        fieldY = panelY + 82;
 
-        passwordField = new EditBox(font, fieldX + 6, fieldY + 1, fieldW - 12, 16, Component.literal("Пароль"));
+        passwordField = new EditBox(font, fieldX + 6, fieldY + 3, fieldW - 12, 13, Component.literal("Пароль"));
         passwordField.setMaxLength(32);
         passwordField.setBordered(false);
         addRenderableWidget(passwordField);
 
-        addRenderableWidget(new StyledButton(fieldX, panelY + 124, fieldW, 22,
+        addRenderableWidget(new StyledButton(fieldX, panelY + 112, fieldW, 22,
                 Component.literal("Войти"), b ->
                 ModNetwork.CHANNEL.sendToServer(new TabletAuthPacket(passwordField.getValue()))));
     }
@@ -46,14 +46,14 @@ public class TabletLoginScreen extends Screen {
         UiStyle.drawPanel(g, panelX, panelY, panelW, panelH);
 
         g.drawCenteredString(font, "База данных МВД РФ", width / 2, panelY + 8, UiStyle.CYAN);
-        g.drawCenteredString(font, "Авторизация", width / 2, panelY + 38, UiStyle.TEXT_GRAY);
-        g.drawCenteredString(font, "Введите пароль (первый вход = регистрация)", width / 2, panelY + 54, UiStyle.TEXT_DIM);
-        g.drawCenteredString(font, "Пароль:", width / 2, panelY + 76, UiStyle.TEXT_WHITE);
+        g.drawCenteredString(font, "Авторизация", width / 2, panelY + 36, UiStyle.TEXT_GRAY);
+        g.drawCenteredString(font, "Введите пароль (первый вход = регистрация)", width / 2, panelY + 50, UiStyle.TEXT_DIM);
+        g.drawCenteredString(font, "Пароль:", width / 2, panelY + 68, UiStyle.TEXT_WHITE);
 
-        UiStyle.drawField(g, fieldX, fieldY, fieldW, 18, passwordField.isFocused());
+        UiStyle.drawField(g, fieldX, fieldY, fieldW, 19, passwordField.isFocused());
 
         if (!error.isEmpty()) {
-            g.drawCenteredString(font, error, width / 2, panelY + 158, UiStyle.TEXT_RED);
+            g.drawCenteredString(font, error, width / 2, panelY + 144, UiStyle.TEXT_RED);
         }
 
         super.render(g, mouseX, mouseY, partialTick);

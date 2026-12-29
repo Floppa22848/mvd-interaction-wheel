@@ -6,6 +6,7 @@ import com.mvd.wheel.network.ModNetwork;
 import com.mvd.wheel.network.RequestWheelDataPacket;
 import com.mvd.wheel.network.SaveDocumentPacket;
 import com.mvd.wheel.network.SaveDraftPacket;
+import com.mvd.wheel.utils.DocValidator;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
@@ -22,7 +23,7 @@ public class TabletDocEditScreen extends Screen {
     private final List<String> names;
     private final UUID targetUuid;
     private final String targetName;
-    private final int docType; // 0 passport, 1 license, 2 weapon
+    private final int docType;
 
     private final List<EditBox> fields = new ArrayList<>();
     private StyledButton saveBtn;
@@ -118,34 +119,34 @@ public class TabletDocEditScreen extends Screen {
         String[] labels = labels();
         int numFields = labels.length;
 
-        panelW = Math.min(400, width - 16);
-        panelH = height - 20;
+        panelW = Math.min(380, width - 16);
+        panelH = height - 16;
         panelX = (width - panelW) / 2;
-        panelY = 10;
+        panelY = 8;
 
-        int availableForFields = panelH - 80 - 30 - 30;
+        int availableForFields = panelH - 92;
         rowH = Math.min(22, availableForFields / numFields);
         rowH = Math.max(14, rowH);
 
-        fieldsStartY = panelY + 64;
-        int fieldX = panelX + 140;
-        int fieldW = panelW - 148;
+        fieldsStartY = panelY + 56;
+        int fieldX = panelX + 132;
+        int fieldW = panelW - 140;
 
         for (int i = 0; i < numFields; i++) {
             int fy = fieldsStartY + i * rowH;
-            EditBox eb = new EditBox(font, fieldX + 4, fy + 1, fieldW - 8, 16, Component.literal(labels[i]));
+            EditBox eb = new EditBox(font, fieldX + 4, fy + 3, fieldW - 8, 12, Component.literal(labels[i]));
             eb.setMaxLength(64);
             eb.setBordered(false);
             fields.add(eb);
             addRenderableWidget(eb);
         }
 
-        int btnY = panelY + panelH - 30;
-        int btnW = (panelW - 28) / 2;
-        saveBtn = new StyledButton(panelX + 10, btnY, btnW, 22,
+        int btnY = panelY + panelH - 26;
+        int btnW = (panelW - 26) / 2;
+        saveBtn = new StyledButton(panelX + 8, btnY, btnW, 20,
                 Component.literal("Сохранить"), b -> onSave());
         addRenderableWidget(saveBtn);
-        addRenderableWidget(new StyledButton(panelX + 18 + btnW, btnY, btnW, 22,
+        addRenderableWidget(new StyledButton(panelX + 18 + btnW, btnY, btnW, 20,
                 Component.literal("Назад"), b -> {
             saveDraft();
             ClientSoundHelper.playWheelSelect();
@@ -208,14 +209,14 @@ public class TabletDocEditScreen extends Screen {
         pendingOverwrite = false;
         saveBtn.setMessage(Component.literal("Сохранить"));
         ModNetwork.CHANNEL.sendToServer(new SaveDocumentPacket(targetUuid, docType, tag));
-        ClientSoundHelper.playSuccess();
+        ClientSoundHelper.playStamp();
     }
 
     private String validate(CompoundTag tag) {
         return switch (docType) {
-            case 0 -> com.mvd.wheel.utils.DocValidator.validatePassport(tag);
-            case 1 -> com.mvd.wheel.utils.DocValidator.validateLicense(tag);
-            case 2 -> com.mvd.wheel.utils.DocValidator.validateWeapon(tag);
+            case 0 -> DocValidator.validatePassport(tag);
+            case 1 -> DocValidator.validateLicense(tag);
+            case 2 -> DocValidator.validateWeapon(tag);
             default -> null;
         };
     }
@@ -227,17 +228,17 @@ public class TabletDocEditScreen extends Screen {
 
         g.drawCenteredString(font, "База данных МВД РФ", width / 2, panelY + 8, UiStyle.CYAN);
         String subtitle = titleFor(docType) + " — " + targetName;
-        g.drawCenteredString(font, subtitle, width / 2, panelY + 40, UiStyle.TEXT_YELLOW);
+        g.drawCenteredString(font, subtitle, width / 2, panelY + 36, UiStyle.TEXT_YELLOW);
 
         String[] labels = labels();
         for (int i = 0; i < fields.size(); i++) {
             EditBox eb = fields.get(i);
-            UiStyle.drawField(g, eb.getX() - 2, eb.getY() - 1, eb.getWidth() + 4, eb.getHeight() + 2, eb.isFocused());
-            g.drawString(font, labels[i], panelX + 10, eb.getY() + 4, 0xFFCCCCCC);
+            UiStyle.drawField(g, eb.getX() - 4, eb.getY() - 3, eb.getWidth() + 8, 18, eb.isFocused());
+            g.drawString(font, labels[i], panelX + 8, eb.getY() + 3, 0xFFCCCCCC);
         }
 
         if (!errorMsg.isEmpty()) {
-            g.drawCenteredString(font, errorMsg, width / 2, panelY + panelH - 44, UiStyle.TEXT_RED);
+            g.drawCenteredString(font, errorMsg, width / 2, panelY + panelH - 42, UiStyle.TEXT_RED);
         }
 
         super.render(g, mouseX, mouseY, partialTick);

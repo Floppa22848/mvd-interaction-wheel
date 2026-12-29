@@ -38,4 +38,10 @@ public class ClientSoundHelper {
     public static void playSuccess() {
         play("block.note_block.chime", 0.9f, 1.4f);
     }
+
+    public static void playStamp() {
+        play("block.wood.place", 0.9f, 0.55f);
+        play("ui.button.click", 0.7f, 0.6f);
+        play("block.stone_button.click_on", 0.5f, 0.7f);
+    }
 }

@@ -3,7 +3,7 @@ package com.mvd.wheel.client.gui;
 import com.mvd.wheel.client.ClientDocCache;
 import com.mvd.wheel.utils.DocValidator;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.PlayerFaceRenderer;
+import net.minecraft.client.gui.components.PlayerFaceRenderer;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.resources.DefaultPlayerSkin;

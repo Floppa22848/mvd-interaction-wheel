@@ -1,11 +1,23 @@
 {
   "providers": [
     {
-      "type": "ttf",
-      "file": "mvdwheel:font/doc.ttf",
-      "shift": [0, 0],
-      "size": 10.0,
-      "oversample": 2.0
+      "type": "bitmap",
+      "file": "mvdwheel:font/doc.png",
+      "height": 9,
+      "ascent": 8,
+      "chars": [
+      " !\"#$%&'()*+,-./",
+      "0123456789:;<=>?",
+      "@ABCDEFGHIJKLMNO",
+      "PQRSTUVWXYZ[\\]^_",
+      "`abcdefghijklmno",
+      "pqrstuvwxyz{|}~€",
+      "АБВГДЕЖЗИЙКЛМНОП",
+      "РСТУФХЦЧШЩЪЫЬЭЮЯ",
+      "абвгдежзийклмноп",
+      "рстуфхцчшщъыьэюя",
+      "Ёё₽«»—•№§°±×÷©®™"
+      ]
     }
   ]
 }

@@ -3,7 +3,6 @@ package com.mvd.wheel.client.gui;
 import com.mvd.wheel.client.ClientSoundHelper;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
@@ -14,79 +13,85 @@ public class TabletPlayersScreen extends Screen {
     private final List<UUID> uuids;
     private final List<String> names;
     private int page = 0;
+    private int panelX, panelY, panelW, panelH;
+    private int perPage;
 
     public TabletPlayersScreen(List<UUID> uuids, List<String> names) {
-        super(Component.literal("КПК МВД — Список игроков"));
+        super(Component.literal("База данных МВД РФ — Список граждан"));
         this.uuids = uuids;
         this.names = names;
     }
 
-    private int getPerPage() {
-        return Math.max(4, Math.min(8, (height - 110) / 24));
+    private int calcPerPage() {
+        return Math.max(3, Math.min(10, (panelH - 110) / 22));
     }
 
     @Override
     protected void init() {
-        int perPage = getPerPage();
+        panelW = Math.min(320, width - 20);
+        panelH = height - 20;
+        panelX = (width - panelW) / 2;
+        panelY = 10;
+
+        perPage = calcPerPage();
         int maxPage = Math.max(0, (uuids.size() - 1) / perPage);
         if (page > maxPage) page = maxPage;
 
-        int btnW = Math.min(220, width - 40);
-        int cx = width / 2;
-        int startY = height / 2 - (perPage * 24) / 2 + 10;
+        int btnW = panelW - 40;
+        int btnX = panelX + 20;
+        int listStartY = panelY + 56;
 
         int start = page * perPage;
         for (int i = 0; i < perPage && start + i < uuids.size(); i++) {
-            UUID u = uuids.get(start + i);
-            String n = names.get(start + i);
-            addRenderableWidget(new Button.Builder(Component.literal(n), b -> {
+            final UUID u = uuids.get(start + i);
+            final String n = names.get(start + i);
+            addRenderableWidget(new StyledButton(btnX, listStartY + i * 22, btnW, 20,
+                    Component.literal(n), b -> {
                 ClientSoundHelper.playPageTurn();
                 Minecraft.getInstance().setScreen(new TabletDocSelectScreen(uuids, names, u, n));
-            }).bounds(cx - btnW / 2, startY + i * 24, btnW, 20).build());
+            }));
         }
 
-        // Pagination
-        addRenderableWidget(new Button.Builder(Component.literal("<"), b -> {
+        int pageBtnY = panelY + panelH - 30;
+        addRenderableWidget(new StyledButton(panelX + 20, pageBtnY, 50, 22,
+                Component.literal("<"), b -> {
             if (page > 0) {
                 page--;
                 ClientSoundHelper.playWheelSelect();
                 rebuildWidgets();
             }
-        }).bounds(cx - 90, height - 40, 40, 20).build());
-
-        addRenderableWidget(new Button.Builder(Component.literal(">"), b -> {
+        }));
+        addRenderableWidget(new StyledButton(panelX + panelW - 70, pageBtnY, 50, 22,
+                Component.literal(">"), b -> {
             if ((page + 1) * perPage < uuids.size()) {
                 page++;
                 ClientSoundHelper.playWheelSelect();
                 rebuildWidgets();
             }
-        }).bounds(cx + 50, height - 40, 40, 20).build());
-
-        addRenderableWidget(new Button.Builder(Component.literal("Закрыть"), b -> {
+        }));
+        addRenderableWidget(new StyledButton(width / 2 - 50, pageBtnY, 100, 22,
+                Component.literal("Закрыть"), b -> {
             ClientSoundHelper.playWheelSelect();
             onClose();
-        }).bounds(cx - 40, height - 40, 80, 20).build());
+        }));
     }
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         renderBackground(g);
-        int panelW = Math.min(300, width - 20);
-        int panelH = height - 20;
-        int px = (width - panelW) / 2;
-        int py = 10;
+        UiStyle.drawPanel(g, panelX, panelY, panelW, panelH);
 
-        g.fill(px, py, px + panelW, py + panelH, 0xCC0B192C);
-        g.fill(px, py, px + panelW, py + 24, 0xEE12304A);
-        g.drawCenteredString(font, "КПК МВД — База граждан", width / 2, py + 8, 0xFF4FC3F7);
+        g.drawCenteredString(font, "База данных МВД РФ", width / 2, panelY + 8, UiStyle.CYAN);
+        g.drawCenteredString(font, "Список граждан", width / 2, panelY + 38, UiStyle.TEXT_GRAY);
 
-        int perPage = getPerPage();
-        int totalPages = Math.max(1, (uuids.size() + perPage - 1) / perPage);
-        g.drawCenteredString(font, "Страница " + (page + 1) + " / " + totalPages, width / 2, height - 54, 0xFFAAAAAA);
+        int pp = calcPerPage();
+        int totalPages = Math.max(1, (uuids.size() + pp - 1) / pp);
+        g.drawCenteredString(font, "Страница " + (page + 1) + " / " + totalPages, width / 2, panelY + panelH - 48, UiStyle.TEXT_DIM);
 
         if (uuids.isEmpty()) {
-            g.drawCenteredString(font, "Нет игроков", width / 2, height / 2, 0xFFAAAAAA);
+            g.drawCenteredString(font, "Нет игроков", width / 2, height / 2, UiStyle.TEXT_GRAY);
         }
+
         super.render(g, mouseX, mouseY, partialTick);
     }
 

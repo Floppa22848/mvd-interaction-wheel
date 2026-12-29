@@ -3,7 +3,6 @@ package com.mvd.wheel.client.gui;
 import com.mvd.wheel.network.ModNetwork;
 import com.mvd.wheel.network.TabletAuthPacket;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -11,43 +10,52 @@ import net.minecraft.network.chat.Component;
 public class TabletLoginScreen extends Screen {
     private EditBox passwordField;
     private String error = "";
+    private int fieldX, fieldY, fieldW;
+    private int panelX, panelY, panelW, panelH;
 
     public TabletLoginScreen() {
-        super(Component.literal("КПК МВД — Вход"));
+        super(Component.literal("База данных МВД РФ"));
     }
 
     public void setError(String msg) { this.error = msg; }
 
     @Override
     protected void init() {
-        int cx = width / 2, cy = height / 2;
-        int pw = Math.min(200, width - 40);
-        passwordField = new EditBox(font, cx - pw / 2, cy - 16, pw, 18, Component.literal("Пароль"));
+        panelW = Math.min(360, width - 24);
+        panelH = 200;
+        panelX = (width - panelW) / 2;
+        panelY = (height - panelH) / 2;
+
+        fieldW = Math.min(220, panelW - 40);
+        fieldX = (width - fieldW) / 2;
+        fieldY = panelY + 92;
+
+        passwordField = new EditBox(font, fieldX + 2, fieldY + 1, fieldW - 4, 16, Component.literal("Пароль"));
         passwordField.setMaxLength(32);
+        passwordField.setBordered(false);
         addRenderableWidget(passwordField);
 
-        addRenderableWidget(new Button.Builder(Component.literal("Войти / Зарегистрировать"), b ->
-                ModNetwork.CHANNEL.sendToServer(new TabletAuthPacket(passwordField.getValue())))
-                .bounds(cx - pw / 2, cy + 12, pw, 20).build());
+        addRenderableWidget(new StyledButton(fieldX, panelY + 124, fieldW, 22,
+                Component.literal("Войти"), b ->
+                ModNetwork.CHANNEL.sendToServer(new TabletAuthPacket(passwordField.getValue()))));
     }
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         renderBackground(g);
-        int panelW = Math.min(320, width - 24);
-        int panelH = 150;
-        int x = (width - panelW) / 2;
-        int y = (height - panelH) / 2;
-        g.fill(x, y, x + panelW, y + panelH, 0xDD0B192C);
-        g.fill(x, y, x + panelW, y + 22, 0xEE12304A);
+        UiStyle.drawPanel(g, panelX, panelY, panelW, panelH);
 
-        g.drawCenteredString(font, "КПК МВД РФ", width / 2, y + 7, 0xFF4FC3F7);
-        g.drawCenteredString(font, "Введите пароль (первый вход = регистрация)", width / 2, y + 34, 0xFFAAAAAA);
-        g.drawCenteredString(font, "Пароль (минимум 4 символа)", width / 2, height / 2 - 30, 0xFFCCCCCC);
+        g.drawCenteredString(font, "База данных МВД РФ", width / 2, panelY + 8, UiStyle.CYAN);
+        g.drawCenteredString(font, "Авторизация", width / 2, panelY + 38, UiStyle.TEXT_GRAY);
+        g.drawCenteredString(font, "Введите пароль (первый вход = регистрация)", width / 2, panelY + 54, UiStyle.TEXT_DIM);
+        g.drawCenteredString(font, "Пароль:", width / 2, panelY + 76, UiStyle.TEXT_WHITE);
+
+        UiStyle.drawField(g, fieldX, fieldY, fieldW, 18, passwordField.isFocused());
 
         if (!error.isEmpty()) {
-            g.drawCenteredString(font, error, width / 2, height / 2 + 42, 0xFFFF5555);
+            g.drawCenteredString(font, error, width / 2, panelY + 158, UiStyle.TEXT_RED);
         }
+
         super.render(g, mouseX, mouseY, partialTick);
     }
 

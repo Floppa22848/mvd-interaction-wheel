@@ -7,7 +7,6 @@ import com.mvd.wheel.network.RequestWheelDataPacket;
 import com.mvd.wheel.network.SaveDocumentPacket;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.nbt.CompoundTag;
@@ -25,9 +24,12 @@ public class TabletDocEditScreen extends Screen {
     private final boolean passport;
 
     private final List<EditBox> fields = new ArrayList<>();
-    private Button saveBtn;
+    private StyledButton saveBtn;
     private boolean pendingOverwrite = false;
-    private String status = "";
+
+    private int panelX, panelY, panelW, panelH;
+    private int fieldsStartY;
+    private int rowH;
 
     private static final String[] PASSPORT_LABELS = {
             "Серия (6 цифр)", "Фамилия", "Имя", "Отчество",
@@ -47,7 +49,7 @@ public class TabletDocEditScreen extends Screen {
     };
 
     public TabletDocEditScreen(List<UUID> uuids, List<String> names, UUID targetUuid, String targetName, boolean passport) {
-        super(Component.literal(passport ? "Редактирование паспорта" : "Редактирование прав"));
+        super(Component.literal("База данных МВД РФ — " + (passport ? "Паспорт" : "Права")));
         this.uuids = uuids;
         this.names = names;
         this.targetUuid = targetUuid;
@@ -55,50 +57,52 @@ public class TabletDocEditScreen extends Screen {
         this.passport = passport;
     }
 
-    private int getPanelW() { return Math.min(360, width - 16); }
-    private int getRowH() { return 18; }
-
     @Override
     protected void init() {
         fields.clear();
-        int panelW = getPanelW();
-        int px = (width - panelW) / 2;
-        int totalRows = passport ? PASSPORT_LABELS.length : LICENSE_LABELS.length;
-        int rowH = getRowH();
-        int startY = (height - (totalRows * rowH + 80)) / 2 + 30;
+        int numFields = passport ? PASSPORT_LABELS.length : LICENSE_LABELS.length;
 
-        int inputX = px + 130;
-        int inputW = panelW - 136;
+        panelW = Math.min(380, width - 16);
+        panelH = height - 20;
+        panelX = (width - panelW) / 2;
+        panelY = 10;
+
+        int availableForFields = panelH - 64 - 8 - 30 - 8;
+        rowH = Math.min(22, availableForFields / numFields);
+        rowH = Math.max(14, rowH);
+
+        fieldsStartY = panelY + 64;
+        int fieldX = panelX + 140;
+        int fieldW = panelW - 148;
 
         String[] labels = passport ? PASSPORT_LABELS : LICENSE_LABELS;
         for (int i = 0; i < labels.length; i++) {
-            EditBox eb = new EditBox(font, inputX, startY + i * rowH + 2, inputW, 14, Component.literal(labels[i]));
+            int fy = fieldsStartY + i * rowH;
+            EditBox eb = new EditBox(font, fieldX + 2, fy + 1, fieldW - 4, 16, Component.literal(labels[i]));
             eb.setMaxLength(64);
+            eb.setBordered(false);
             fields.add(eb);
             addRenderableWidget(eb);
         }
 
-        int btnY = startY + totalRows * rowH + 8;
-        saveBtn = new Button.Builder(Component.literal("Сохранить"), b -> onSave())
-                .bounds(px + 10, btnY, (panelW - 26) / 2, 20).build();
+        int btnY = panelY + panelH - 30;
+        int btnW = (panelW - 28) / 2;
+        saveBtn = new StyledButton(panelX + 10, btnY, btnW, 22,
+                Component.literal("Сохранить"), b -> onSave());
         addRenderableWidget(saveBtn);
-
-        addRenderableWidget(new Button.Builder(Component.literal("Назад"), b -> {
+        addRenderableWidget(new StyledButton(panelX + 18 + btnW, btnY, btnW, 22,
+                Component.literal("Назад"), b -> {
             ClientSoundHelper.playWheelSelect();
             Minecraft.getInstance().setScreen(new TabletDocSelectScreen(uuids, names, targetUuid, targetName));
-        }).bounds(px + 16 + (panelW - 26) / 2, btnY, (panelW - 26) / 2, 20).build());
+        }));
 
         CompoundTag all = ClientDocCache.get(targetUuid);
-        if (all != null) {
-            fillFrom(all);
-        }
+        if (all != null) fillFrom(all);
         ModNetwork.CHANNEL.sendToServer(new RequestWheelDataPacket(targetUuid));
     }
 
     public void onDataReceived(UUID target, CompoundTag data) {
-        if (targetUuid.equals(target)) {
-            fillFrom(data);
-        }
+        if (targetUuid.equals(target)) fillFrom(data);
     }
 
     private void fillFrom(CompoundTag all) {
@@ -106,7 +110,8 @@ public class TabletDocEditScreen extends Screen {
         if (doc == null || doc.isEmpty()) return;
         String[] keys = passport ? PASSPORT_KEYS : LICENSE_KEYS;
         for (int i = 0; i < keys.length && i < fields.size(); i++) {
-            fields.get(i).setValue(doc.getString(keys[i]));
+            EditBox eb = fields.get(i);
+            if (eb.getValue().isEmpty()) eb.setValue(doc.getString(keys[i]));
         }
     }
 
@@ -128,36 +133,24 @@ public class TabletDocEditScreen extends Screen {
         saveBtn.setMessage(Component.literal("Сохранить"));
         ModNetwork.CHANNEL.sendToServer(new SaveDocumentPacket(targetUuid, passport, tag));
         ClientSoundHelper.playSuccess();
-        status = "Документ отправлен на сохранение";
     }
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         renderBackground(g);
-        int panelW = getPanelW();
-        int px = (width - panelW) / 2;
-        int py = 10;
-        int panelH = height - 20;
+        UiStyle.drawPanel(g, panelX, panelY, panelW, panelH);
 
-        g.fill(px, py, px + panelW, py + panelH, 0xCC0B192C);
-        g.fill(px, py, px + panelW, py + 24, 0xEE12304A);
+        g.drawCenteredString(font, "База данных МВД РФ", width / 2, panelY + 8, UiStyle.CYAN);
+        String subtitle = (passport ? "Паспорт РФ" : "Водительское удостоверение") + " — " + targetName;
+        g.drawCenteredString(font, subtitle, width / 2, panelY + 40, UiStyle.TEXT_YELLOW);
 
-        String title = (passport ? "Паспорт РФ" : "Водительское удостоверение") + " — " + targetName;
-        g.drawCenteredString(font, title, width / 2, py + 8, 0xFF4FC3F7);
-
-        int totalRows = passport ? PASSPORT_LABELS.length : LICENSE_LABELS.length;
-        int rowH = getRowH();
-        int startY = (height - (totalRows * rowH + 80)) / 2 + 30;
         String[] labels = passport ? PASSPORT_LABELS : LICENSE_LABELS;
-
-        for (int i = 0; i < labels.length; i++) {
-            int labelY = startY + i * rowH + 5;
-            g.drawString(font, labels[i], px + 8, labelY, 0xFFE0E0E0);
+        for (int i = 0; i < fields.size(); i++) {
+            EditBox eb = fields.get(i);
+            UiStyle.drawField(g, eb.getX() - 2, eb.getY() - 1, eb.getWidth() + 4, eb.getHeight() + 2, eb.isFocused());
+            g.drawString(font, labels[i], panelX + 10, eb.getY() + 4, 0xFFCCCCCC);
         }
 
-        if (!status.isEmpty()) {
-            g.drawCenteredString(font, status, width / 2, height - 16, 0xFF99CC99);
-        }
         super.render(g, mouseX, mouseY, partialTick);
     }
 

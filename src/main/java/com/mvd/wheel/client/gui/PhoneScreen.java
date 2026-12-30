@@ -54,7 +54,27 @@ public class PhoneScreen extends Screen {
     }
 
     public void onSelfData(CompoundTag data) {
-        if (data != null) phoneNumber = data.getString("PhoneNumber");
+        if (data != null) {
+            phoneNumber = data.getString("PhoneNumber");
+            if (minecraft != null && minecraft.player != null) {
+                ClientDocCache.set(minecraft.player.getUUID(), data);
+            }
+        }
+    }
+
+    private String resolvePhoneNumber() {
+        if (phoneNumber != null && !phoneNumber.trim().isEmpty()) return phoneNumber;
+        if (minecraft != null && minecraft.player != null) {
+            CompoundTag cached = ClientDocCache.get(minecraft.player.getUUID());
+            if (cached != null) {
+                String n = cached.getString("PhoneNumber");
+                if (n != null && !n.trim().isEmpty()) {
+                    phoneNumber = n;
+                    return n;
+                }
+            }
+        }
+        return phoneNumber == null ? "" : phoneNumber;
     }
 
     private void showToast(String msg) {
@@ -231,8 +251,7 @@ public class PhoneScreen extends Screen {
             }
             int app = appAt(mouseX, mouseY);
             if (app >= 0) {
-                if (phoneNumber == null || phoneNumber.trim().isEmpty()) {
-                    showToast("Нет SIM-карты! /mvd sim 12345678");
+                if (resolvePhoneNumber().trim().isEmpty()) { showToast("Нет SIM-карты! /mvd sim 12345678");
                     return true;
                 }
                 ClientSoundHelper.playPageTurn();

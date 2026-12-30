@@ -4,7 +4,7 @@ plugins {
     id 'net.minecraftforge.gradle' version '6.0.54'
 }
 
-version = '1.0.26'
+version = '1.0.28'
 group = 'com.mvd.wheel'
 
 base { archivesName = 'mvdwheel' }
@@ -25,11 +25,13 @@ repositories {
     maven { url = 'https://mirror.sjtu.edu.cn/bmclapi' }
     maven { url = 'https://maven.minecraftforge.net' }
     maven { url = 'https://repo.spongepowered.org/repository/maven-public/' }
+    maven { url = 'https://maven.maxhenkel.de/repository/public' }
     mavenCentral()
 }
 
 dependencies {
     minecraft "net.minecraftforge:forge:1.20.1-47.2.0"
+    compileOnly "de.maxhenkel.voicechat:voicechat-api:2.5.0"
 }
 
 tasks.withType(JavaCompile).configureEach {

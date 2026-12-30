@@ -164,6 +164,19 @@ public class ClientPacketHandler {
         });
     }
 
+        public static void handleCallStarted(String otherName, boolean incoming) {
+        Minecraft mc = Minecraft.getInstance();
+        mc.execute(() -> mc.setScreen(new ActiveCallScreen(otherName, incoming)));
+    }
+
+    public static void handleCallEnded() {
+        Minecraft mc = Minecraft.getInstance();
+        mc.execute(() -> {
+            if (mc.screen instanceof ActiveCallScreen) {
+                mc.setScreen(null);
+            }
+        });
+    }
     public static void handleIncomingCall(String fromName, String fromNumber, UUID fromUuid) {
         Minecraft mc = Minecraft.getInstance();
         mc.execute(() -> mc.setScreen(new IncomingCallScreen(fromName, fromNumber, fromUuid)));

@@ -1,5 +1,6 @@
 package com.mvd.wheel.network;
 
+import com.mvd.wheel.world.VoiceCallManager;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.network.NetworkEvent;
@@ -27,9 +28,16 @@ public class CallResponsePacket {
             ServerPlayer sender = ctx.get().getSender();
             if (sender == null) return;
             ServerPlayer caller = sender.server.getPlayerList().getPlayer(p.callerUuid);
-            if (caller == null) return;
-            ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> caller),
-                    new CallResultPacket(true, p.accepted ? "Звонок принят" : "Звонок отклонён"));
+            if (p.accepted) {
+                VoiceCallManager.acceptCall(sender, p.callerUuid);
+                ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> sender),
+                        new CallStartedPacket(caller != null ? caller.getName().getString() : "Собеседник", true));
+            } else {
+                VoiceCallManager.endCall(p.callerUuid);
+                if (caller != null) {
+                    ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> caller), new CallEndedPacket());
+                }
+            }
         });
         ctx.get().setPacketHandled(true);
     }

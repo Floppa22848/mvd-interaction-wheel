@@ -63,6 +63,12 @@ public class ModNetwork {
                     CallResponsePacket::encode, CallResponsePacket::decode, CallResponsePacket::handle);
             CHANNEL.registerMessage(id++, CallResultPacket.class,
                     CallResultPacket::encode, CallResultPacket::decode, CallResultPacket::handle);
+        CHANNEL.registerMessage(id++, CallStartedPacket.class,
+                CallStartedPacket::encode, CallStartedPacket::decode, CallStartedPacket::handle);
+        CHANNEL.registerMessage(id++, CallEndedPacket.class,
+                CallEndedPacket::encode, CallEndedPacket::decode, CallEndedPacket::handle);
+        CHANNEL.registerMessage(id++, CallEndPacket.class,
+                CallEndPacket::encode, CallEndPacket::decode, CallEndPacket::handle);
             CHANNEL.registerMessage(id++, AnnulSelfDocPacket.class,
                     AnnulSelfDocPacket::encode, AnnulSelfDocPacket::decode, AnnulSelfDocPacket::handle);
         }
@@ -82,6 +88,12 @@ public class ModNetwork {
                     CallResponsePacket::encode, CallResponsePacket::decode, CallResponsePacket::handle);
             CHANNEL.registerMessage(id++, CallResultPacket.class,
                     CallResultPacket::encode, CallResultPacket::decode, CallResultPacket::handle);
+        CHANNEL.registerMessage(id++, CallStartedPacket.class,
+                CallStartedPacket::encode, CallStartedPacket::decode, CallStartedPacket::handle);
+        CHANNEL.registerMessage(id++, CallEndedPacket.class,
+                CallEndedPacket::encode, CallEndedPacket::decode, CallEndedPacket::handle);
+        CHANNEL.registerMessage(id++, CallEndPacket.class,
+                CallEndPacket::encode, CallEndPacket::decode, CallEndPacket::handle);
             CHANNEL.registerMessage(id++, AnnulSelfDocPacket.class,
                     AnnulSelfDocPacket::encode, AnnulSelfDocPacket::decode, AnnulSelfDocPacket::handle);
         }

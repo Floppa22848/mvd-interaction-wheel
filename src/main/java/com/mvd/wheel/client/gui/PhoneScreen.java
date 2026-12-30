@@ -21,6 +21,7 @@ public class PhoneScreen extends Screen {
     private int scrX, scrY, scrW, scrH;
     private int sbX, sbY, sbW, sbH;
     private String phoneNumber = "";
+    private boolean simRequested = false;
     private EditBox searchField;
 
     private static final String[] APP_NAMES = {

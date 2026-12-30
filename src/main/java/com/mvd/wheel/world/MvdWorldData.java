@@ -15,6 +15,7 @@ public class MvdWorldData extends SavedData {
     private String passwordHash;
     private ListTag wanted = new ListTag();
     private ListTag basicUsers = new ListTag();
+    private ListTag phoneRegistry = new ListTag();
     private ListTag knownPlayers = new ListTag();
     private CompoundTag allDocs = new CompoundTag();
     private ListTag history = new ListTag();
@@ -30,6 +31,7 @@ public class MvdWorldData extends SavedData {
         data.passwordHash = tag.getString("PasswordHash");
         data.wanted = tag.getList("Wanted", 10);
         data.basicUsers = tag.getList("BasicUsers", 10);
+        data.phoneRegistry = tag.getList("PhoneRegistry", 10);
         data.knownPlayers = tag.getList("KnownPlayers", 10);
         data.allDocs = tag.getCompound("AllDocs");
         data.history = tag.getList("History", 10);
@@ -42,6 +44,7 @@ public class MvdWorldData extends SavedData {
         if (passwordHash != null) tag.putString("PasswordHash", passwordHash);
         tag.put("Wanted", wanted);
         tag.put("BasicUsers", basicUsers);
+        tag.put("PhoneRegistry", phoneRegistry);
         tag.put("KnownPlayers", knownPlayers);
         tag.put("AllDocs", allDocs);
         tag.put("History", history);
@@ -72,6 +75,37 @@ public class MvdWorldData extends SavedData {
 
     public ListTag getWanted() { return wanted; }
     public ListTag getBasicUsers() { return basicUsers; }
+    public boolean isPhoneTaken(String num, UUID exceptPlayer) {
+        for (int i = 0; i < phoneRegistry.size(); i++) {
+            CompoundTag t = phoneRegistry.getCompound(i);
+            if (t.getString("Number").equals(num)) {
+                if (exceptPlayer != null && t.hasUUID("UUID") && t.getUUID("UUID").equals(exceptPlayer)) return false;
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public void registerPhone(UUID id, String num) {
+        for (int i = phoneRegistry.size() - 1; i >= 0; i--) {
+            CompoundTag t = phoneRegistry.getCompound(i);
+            if (t.hasUUID("UUID") && t.getUUID("UUID").equals(id)) phoneRegistry.remove(i);
+        }
+        CompoundTag t = new CompoundTag();
+        t.putUUID("UUID", id);
+        t.putString("Number", num);
+        phoneRegistry.add(t);
+        setDirty();
+    }
+
+    public String getPhoneByUuid(UUID id) {
+        for (int i = 0; i < phoneRegistry.size(); i++) {
+            CompoundTag t = phoneRegistry.getCompound(i);
+            if (t.hasUUID("UUID") && t.getUUID("UUID").equals(id)) return t.getString("Number");
+        }
+        return "";
+    }
+
 
     public boolean hasBasicAccess(UUID id) {
         for (int i = 0; i < basicUsers.size(); i++) {

@@ -8,6 +8,7 @@ public class PlayerDocuments {
     private CompoundTag license = new CompoundTag();
     private CompoundTag weaponLicense = new CompoundTag();
     private CompoundTag govId = new CompoundTag();
+    private String phoneNumber = "";
     private ListTag fines = new ListTag();
     private CompoundTag draftPassport = new CompoundTag();
     private CompoundTag draftLicense = new CompoundTag();
@@ -21,6 +22,8 @@ public class PlayerDocuments {
     public CompoundTag getWeaponLicense() { return weaponLicense; }
     public void setWeaponLicense(CompoundTag tag) { this.weaponLicense = tag == null ? new CompoundTag() : tag; }
     public CompoundTag getGovId() { return govId; }
+    public String getPhoneNumber() { return phoneNumber == null ? "" : phoneNumber; }
+    public void setPhoneNumber(String n) { this.phoneNumber = n == null ? "" : n; }
     public void setGovId(CompoundTag tag) { this.govId = tag == null ? new CompoundTag() : tag; }
     public ListTag getFines() { return fines; }
     public void setFines(ListTag tag) { this.fines = tag == null ? new ListTag() : tag; }
@@ -40,6 +43,7 @@ public class PlayerDocuments {
         tag.put("License", license);
         tag.put("WeaponLicense", weaponLicense);
         tag.put("GovId", govId);
+        tag.putString("PhoneNumber", getPhoneNumber());
         tag.put("Fines", fines);
         tag.put("DraftPassport", draftPassport);
         tag.put("DraftLicense", draftLicense);
@@ -54,6 +58,7 @@ public class PlayerDocuments {
         license = tag.getCompound("License");
         weaponLicense = tag.getCompound("WeaponLicense");
         govId = tag.getCompound("GovId");
+        phoneNumber = tag.getString("PhoneNumber");
         fines = tag.getList("Fines", 10);
         draftPassport = tag.getCompound("DraftPassport");
         draftLicense = tag.getCompound("DraftLicense");

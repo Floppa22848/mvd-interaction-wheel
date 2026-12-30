@@ -20,6 +20,7 @@ public class ModItems {
 
     public static final RegistryObject<Item> MVD_TABLET = ITEMS.register("mvd_tablet",
             () -> new MvdTabletItem(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> PHONE = ITEMS.register("phone", () -> new com.mvd.wheel.item.PhoneItem(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> MVD_BASIC_TABLET = ITEMS.register("mvd_basic_tablet",
             () -> new BasicTabletItem(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> PRINTED_FINE = ITEMS.register("printed_fine",
@@ -31,6 +32,7 @@ public class ModItems {
     public static void addToTab(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
             event.accept(MVD_TABLET.get());
+            event.accept(PHONE.get());
             event.accept(MVD_BASIC_TABLET.get());
             event.accept(PRINTED_FINE.get());
         }

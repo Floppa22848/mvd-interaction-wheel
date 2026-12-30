@@ -4,6 +4,7 @@ import com.mvd.wheel.world.VoiceCallManager;
 import de.maxhenkel.voicechat.api.ForgeVoicechatPlugin;
 import de.maxhenkel.voicechat.api.VoicechatApi;
 import de.maxhenkel.voicechat.api.VoicechatPlugin;
+import de.maxhenkel.voicechat.api.VoicechatServerApi;
 import de.maxhenkel.voicechat.api.events.EventRegistration;
 
 @ForgeVoicechatPlugin
@@ -15,7 +16,9 @@ public class MvdVoicechatPlugin implements VoicechatPlugin {
 
     @Override
     public void initialize(VoicechatApi api) {
-        VoiceCallManager.setServerApi(api.getServerApi());
+        if (api instanceof VoicechatServerApi serverApi) {
+            VoiceCallManager.setServerApi(serverApi);
+        }
     }
 
     @Override

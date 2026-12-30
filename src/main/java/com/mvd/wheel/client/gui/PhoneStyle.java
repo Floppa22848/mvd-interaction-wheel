@@ -50,4 +50,10 @@ public class PhoneStyle {
         g.fill(x, y, x + w, y + h, BG_FIELD);
         drawBorder(g, x, y, w, h, focused ? LIME : LIME_BORDER);
     }
+
+    public static void drawCard(GuiGraphics g, int x, int y, int w, int h) {
+        g.fill(x + 2, y + 2, x + w + 2, y + h + 2, 0x40000000);
+        g.fillGradient(x, y, x + w, y + h, 0xCC102010, 0xCC071007);
+        drawBorder(g, x, y, w, h, LIME_BORDER);
+    }
 }

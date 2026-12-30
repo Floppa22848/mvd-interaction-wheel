@@ -31,7 +31,7 @@ public class PhonePhotoViewScreen extends Screen {
         } catch (Exception e) {
             e.printStackTrace();
         }
-        addRenderableWidget(new StyledButton(width / 2 - 60, height - 40, 120, 20,
+        addRenderableWidget(new PhoneButton(width / 2 - 60, height - 40, 120, 20,
                 Component.literal("Назад"), b -> {
             ClientSoundHelper.playWheelSelect();
             Minecraft.getInstance().setScreen(new PhoneGalleryScreen());

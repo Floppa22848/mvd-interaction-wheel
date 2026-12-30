@@ -13,6 +13,7 @@ public class ModNetwork {
     );
 
     public static void register() {
+    boolean registeredPhoneDirectory = false;
         int id = 0;
         CHANNEL.registerMessage(id++, RequestWheelDataPacket.class, RequestWheelDataPacket::encode, RequestWheelDataPacket::decode, RequestWheelDataPacket::handle);
         CHANNEL.registerMessage(id++, WheelDataPacket.class, WheelDataPacket::encode, WheelDataPacket::decode, WheelDataPacket::handle);
@@ -48,8 +49,42 @@ public class ModNetwork {
                 SendMessagePacket::encode, SendMessagePacket::decode, SendMessagePacket::handle);
         CHANNEL.registerMessage(id++, RequestMessagesPacket.class,
                 RequestMessagesPacket::encode, RequestMessagesPacket::decode, RequestMessagesPacket::handle);
+        if (!registeredPhoneDirectory) {
+            registeredPhoneDirectory = true;
+            CHANNEL.registerMessage(id++, PhoneDirectoryRequestPacket.class,
+                    PhoneDirectoryRequestPacket::encode, PhoneDirectoryRequestPacket::decode, PhoneDirectoryRequestPacket::handle);
+            CHANNEL.registerMessage(id++, PhoneDirectoryPacket.class,
+                    PhoneDirectoryPacket::encode, PhoneDirectoryPacket::decode, PhoneDirectoryPacket::handle);
+            CHANNEL.registerMessage(id++, CallRequestPacket.class,
+                    CallRequestPacket::encode, CallRequestPacket::decode, CallRequestPacket::handle);
+            CHANNEL.registerMessage(id++, IncomingCallPacket.class,
+                    IncomingCallPacket::encode, IncomingCallPacket::decode, IncomingCallPacket::handle);
+            CHANNEL.registerMessage(id++, CallResponsePacket.class,
+                    CallResponsePacket::encode, CallResponsePacket::decode, CallResponsePacket::handle);
+            CHANNEL.registerMessage(id++, CallResultPacket.class,
+                    CallResultPacket::encode, CallResultPacket::decode, CallResultPacket::handle);
+            CHANNEL.registerMessage(id++, AnnulSelfDocPacket.class,
+                    AnnulSelfDocPacket::encode, AnnulSelfDocPacket::decode, AnnulSelfDocPacket::handle);
+        }
         CHANNEL.registerMessage(id++, MessagesPacket.class,
                 MessagesPacket::encode, MessagesPacket::decode, MessagesPacket::handle);
+        if (!registeredPhoneDirectory) {
+            registeredPhoneDirectory = true;
+            CHANNEL.registerMessage(id++, PhoneDirectoryRequestPacket.class,
+                    PhoneDirectoryRequestPacket::encode, PhoneDirectoryRequestPacket::decode, PhoneDirectoryRequestPacket::handle);
+            CHANNEL.registerMessage(id++, PhoneDirectoryPacket.class,
+                    PhoneDirectoryPacket::encode, PhoneDirectoryPacket::decode, PhoneDirectoryPacket::handle);
+            CHANNEL.registerMessage(id++, CallRequestPacket.class,
+                    CallRequestPacket::encode, CallRequestPacket::decode, CallRequestPacket::handle);
+            CHANNEL.registerMessage(id++, IncomingCallPacket.class,
+                    IncomingCallPacket::encode, IncomingCallPacket::decode, IncomingCallPacket::handle);
+            CHANNEL.registerMessage(id++, CallResponsePacket.class,
+                    CallResponsePacket::encode, CallResponsePacket::decode, CallResponsePacket::handle);
+            CHANNEL.registerMessage(id++, CallResultPacket.class,
+                    CallResultPacket::encode, CallResultPacket::decode, CallResultPacket::handle);
+            CHANNEL.registerMessage(id++, AnnulSelfDocPacket.class,
+                    AnnulSelfDocPacket::encode, AnnulSelfDocPacket::decode, AnnulSelfDocPacket::handle);
+        }
         CHANNEL.registerMessage(id++, AnnulDocumentPacket.class, AnnulDocumentPacket::encode, AnnulDocumentPacket::decode, AnnulDocumentPacket::handle);
         CHANNEL.registerMessage(id++, HistoryRequestPacket.class, HistoryRequestPacket::encode, HistoryRequestPacket::decode, HistoryRequestPacket::handle);
         CHANNEL.registerMessage(id++, HistoryPacket.class, HistoryPacket::encode, HistoryPacket::decode, HistoryPacket::handle);

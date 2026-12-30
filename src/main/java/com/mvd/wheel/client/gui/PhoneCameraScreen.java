@@ -10,7 +10,7 @@ public class PhoneCameraScreen extends PhoneBaseScreen {
 
     @Override
     protected void buildWidgets() {
-        addRenderableWidget(new StyledButton(bx + bw / 2 - 60, by + 100, 120, 22,
+        addRenderableWidget(new PhoneButton(bx + bw / 2 - 60, by + 100, 120, 22,
                 Component.literal("Сделать фото"), b -> {
             ClientSoundHelper.playPageTurn();
             CameraHelper.requestPhoto(new PhoneCameraScreen());
@@ -20,11 +20,12 @@ public class PhoneCameraScreen extends PhoneBaseScreen {
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         drawFrame(g, "Камера");
-        g.drawString(font, "Фото сохраняются в", bx + 10, by + 36, PhoneStyle.TEXT_GRAY);
-        g.drawString(font, "screenshots/mvd_phone/", bx + 10, by + 48, PhoneStyle.TEXT_DIM);
+        PhoneStyle.drawCard(g, bx + 8, by + 28, bw - 16, 52);
+        g.drawString(font, "Фото сохраняются в", bx + 14, by + 36, PhoneStyle.TEXT_GRAY);
+        g.drawString(font, "screenshots/", bx + 14, by + 48, PhoneStyle.TEXT_DIM);
         String last = CameraHelper.getLastPhotoName();
         if (last != null && !last.isEmpty()) {
-            g.drawString(font, font.plainSubstrByWidth("Последнее: " + last, bw - 16), bx + 10, by + 66, PhoneStyle.TEXT_GREEN);
+            g.drawString(font, font.plainSubstrByWidth("Последнее: " + last, bw - 24), bx + 14, by + 64, PhoneStyle.TEXT_GREEN);
         }
         super.render(g, mouseX, mouseY, partialTick);
     }

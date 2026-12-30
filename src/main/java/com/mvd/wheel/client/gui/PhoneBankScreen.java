@@ -9,14 +9,12 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.network.chat.Component;
 
 public class PhoneBankScreen extends PhoneBaseScreen {
-    private int page = 0;
-
     public PhoneBankScreen() { super("БульбаБанк"); }
 
     @Override
     protected void buildWidgets() {
         if (data == null || data.getString("CardNumber").isEmpty()) {
-            addRenderableWidget(new StyledButton(bx + bw / 2 - 70, by + 90, 140, 20,
+            addRenderableWidget(new PhoneButton(bx + bw / 2 - 70, by + 90, 140, 20,
                     Component.literal("Создать карту"), b -> {
                 ModNetwork.CHANNEL.sendToServer(new CreateCardPacket());
                 ClientSoundHelper.playStamp();
@@ -32,19 +30,21 @@ public class PhoneBankScreen extends PhoneBaseScreen {
         String card = data.getString("CardNumber");
         int bal = data.getInt("CardBalance");
         if (card == null || card.isEmpty()) {
-            g.drawString(font, "Карта не создана", x, y, PhoneStyle.TEXT_GRAY);
+            PhoneStyle.drawCard(g, bx + 8, y, bw - 16, 42);
+            g.drawString(font, "Карта не создана", bx + 14, y + 12, PhoneStyle.TEXT_GRAY);
         } else {
-            g.drawString(font, font.plainSubstrByWidth("Карта: " + card, bw - 16), x, y, PhoneStyle.TEXT_WHITE);
-            g.drawString(font, "Баланс: " + bal + " р", x, y + 12, PhoneStyle.LIME);
+            PhoneStyle.drawCard(g, bx + 8, y, bw - 16, 48);
+            g.drawString(font, font.plainSubstrByWidth("Карта: " + card, bw - 24), bx + 14, y + 8, PhoneStyle.TEXT_WHITE);
+            g.drawString(font, "Баланс: " + bal + " р", bx + 14, y + 24, PhoneStyle.LIME);
         }
-        g.drawString(font, "История:", x, y + 28, PhoneStyle.TEXT_GRAY);
+        g.drawString(font, "История:", x, y + 58, PhoneStyle.TEXT_GRAY);
         ListTag hist = data.getList("CardHistory", 10);
-        int lineY = y + 40;
+        int lineY = y + 70;
         int maxLines = Math.min(10, hist.size());
         for (int i = hist.size() - 1, shown = 0; i >= 0 && shown < maxLines; i--, shown++) {
             CompoundTag t = hist.getCompound(i);
             String s = (t.getBoolean("Incoming") ? "+" : "-") + t.getInt("Amount") + "р | " + t.getString("Desc");
-            s = font.plainSubstrByWidth(s, bw - 16);
+            s = font.plainSubstrByWidth(s, bw - 20);
             g.drawString(font, s, x, lineY, t.getBoolean("Incoming") ? PhoneStyle.TEXT_GREEN : PhoneStyle.TEXT_RED);
             lineY += 10;
         }

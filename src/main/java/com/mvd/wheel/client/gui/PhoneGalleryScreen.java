@@ -7,6 +7,8 @@ import net.minecraft.network.chat.Component;
 
 import java.io.File;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
 
 public class PhoneGalleryScreen extends PhoneBaseScreen {
@@ -17,16 +19,19 @@ public class PhoneGalleryScreen extends PhoneBaseScreen {
     @Override
     protected void buildWidgets() {
         photos.clear();
-        File dir = CameraHelper.getPhotoDir();
+        File dir = CameraHelper.getScreenshotDir();
         if (dir.exists() && dir.isDirectory()) {
-            File[] files = dir.listFiles((d, name) -> name.endsWith(".png"));
-            if (files != null) for (File f : files) photos.add(f);
+            File[] files = dir.listFiles((d, name) -> name.startsWith("mvd_") && name.endsWith(".png"));
+            if (files != null) {
+                Arrays.sort(files, Comparator.comparingLong(File::lastModified).reversed());
+                photos.addAll(Arrays.asList(files));
+            }
         }
-        int maxShow = Math.min(5, photos.size());
+        int maxShow = Math.min(6, photos.size());
         for (int i = 0; i < maxShow; i++) {
             final File f = photos.get(i);
             String name = font.plainSubstrByWidth(f.getName(), bw - 30);
-            addRenderableWidget(new StyledButton(bx + 10, by + 40 + i * 24, bw - 20, 20,
+            addRenderableWidget(new PhoneButton(bx + 10, by + 40 + i * 24, bw - 20, 20,
                     Component.literal(name), b -> {
                 ClientSoundHelper.playPageTurn();
                 minecraft.setScreen(new PhonePhotoViewScreen(f));

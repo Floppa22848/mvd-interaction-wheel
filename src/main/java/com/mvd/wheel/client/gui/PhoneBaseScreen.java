@@ -18,8 +18,8 @@ public abstract class PhoneBaseScreen extends Screen {
 
     @Override
     protected void init() {
-        bw = Math.min(220, width - 14);
-        bh = Math.min(380, height - 12);
+        bw = Math.min(240, width - 12);
+        bh = Math.min(400, height - 10);
         bx = (width - bw) / 2;
         by = (height - bh) / 2;
 
@@ -27,29 +27,23 @@ public abstract class PhoneBaseScreen extends Screen {
             ModNetwork.CHANNEL.sendToServer(new RequestWheelDataPacket(minecraft.player.getUUID()));
             data = ClientDocCache.get(minecraft.player.getUUID());
         }
-        addRenderableWidget(new StyledButton(bx + bw / 2 - 60, by + bh - 26, 120, 18,
+        buildWidgets();
+        addRenderableWidget(new PhoneButton(bx + bw / 2 - 50, by + bh - 24, 100, 18,
                 Component.literal("Назад"), b -> {
             ClientSoundHelper.playWheelSelect();
             Minecraft.getInstance().setScreen(new PhoneScreen());
         }));
-        buildWidgets();
     }
 
     protected abstract void buildWidgets();
 
-    public void onPhoneData(CompoundTag d) {
-        this.data = d;
-        rebuildWidgets();
-    }
+    public void onPhoneData(CompoundTag d) { this.data = d; }
 
     protected void drawFrame(GuiGraphics g, String title) {
         renderBackground(g);
-        g.fill(bx, by, bx + bw, by + bh, 0xFF0A140A);
-        PhoneStyle.drawBorder(g, bx, by, bw, bh, PhoneStyle.LIME_DIM);
-        g.fill(bx, by, bx + bw, by + 20, PhoneStyle.BG_HEADER);
-        g.hLine(bx, bx + bw - 1, by + 20, PhoneStyle.LIME);
-        String t = font.plainSubstrByWidth(title, bw - 8);
-        g.drawCenteredString(font, t, bx + bw / 2, by + 6, PhoneStyle.LIME);
+        PhoneStyle.drawPanel(g, bx, by, bw, bh);
+        String t = font.plainSubstrByWidth(title, bw - 12);
+        g.drawCenteredString(font, t, bx + bw / 2, by + 7, PhoneStyle.LIME);
     }
 
     @Override

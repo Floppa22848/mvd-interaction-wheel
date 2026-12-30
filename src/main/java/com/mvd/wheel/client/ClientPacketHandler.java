@@ -1,15 +1,19 @@
 package com.mvd.wheel.client;
 
-import com.mvd.wheel.client.gui.BasicPlayersScreen;
-import com.mvd.wheel.client.gui.BasicTabletLoginScreen;
-import com.mvd.wheel.client.gui.BasicTabletMainScreen;
+import com.mvd.wheel.client.gui.BasicWantedViewScreen;
 import com.mvd.wheel.client.gui.DocConsentScreen;
 import com.mvd.wheel.client.gui.DocumentScreen;
 import com.mvd.wheel.client.gui.FinesViewScreen;
+import com.mvd.wheel.client.gui.IncomingCallScreen;
+import com.mvd.wheel.client.gui.PhoneBaseScreen;
+import com.mvd.wheel.client.gui.PhoneChatScreen;
+import com.mvd.wheel.client.gui.PhoneContactsScreen;
+import com.mvd.wheel.client.gui.PhoneMaxScreen;
+import com.mvd.wheel.client.gui.PhoneMvdScreen;
+import com.mvd.wheel.client.gui.PhoneScreen;
 import com.mvd.wheel.client.gui.TabletDocEditScreen;
 import com.mvd.wheel.client.gui.TabletDocSelectScreen;
 import com.mvd.wheel.client.gui.TabletFinesScreen;
-import com.mvd.wheel.client.gui.TabletHistoryScreen;
 import com.mvd.wheel.client.gui.TabletLoginScreen;
 import com.mvd.wheel.client.gui.TabletPlayersScreen;
 import com.mvd.wheel.client.gui.TabletWantedScreen;
@@ -28,24 +32,24 @@ public class ClientPacketHandler {
         Minecraft mc = Minecraft.getInstance();
         mc.execute(() -> {
             ClientDocCache.set(target, data);
-            if (mc.screen instanceof WheelScreen ws && ws.target.getUUID().equals(target)) ws.onDataReceived();
-            else if (mc.screen instanceof TabletDocSelectScreen ds) ds.onDataReceived(target, data);
-            else if (mc.screen instanceof TabletDocEditScreen es) es.onDataReceived(target, data);
-            else if (mc.screen instanceof TabletFinesScreen fs) fs.onDataReceived(target, data);
-            else if (mc.screen instanceof FinesViewScreen fv) fv.onDataReceived(target, data);
-            else if (mc.screen instanceof com.mvd.wheel.client.gui.BasicFinesScreen bfs) bfs.onDataReceived(target, data);
-        });
-    }
-            public static void handleMessages(net.minecraft.nbt.ListTag list) {
-        Minecraft mc = Minecraft.getInstance();
-        mc.execute(() -> {
-            if (mc.screen instanceof com.mvd.wheel.client.gui.PhoneMaxScreen ms) {
-                ms.onMessages(list);
-            } else if (mc.screen instanceof com.mvd.wheel.client.gui.PhoneMvdScreen mvd) {
-                mvd.onWanted(list);
+            if (mc.screen instanceof WheelScreen ws && ws.target.getUUID().equals(target)) {
+                ws.onDataReceived();
+            } else if (mc.screen instanceof TabletDocSelectScreen ds) {
+                ds.onDataReceived(target, data);
+            } else if (mc.screen instanceof TabletDocEditScreen es) {
+                es.onDataReceived(target, data);
+            } else if (mc.screen instanceof TabletFinesScreen fs) {
+                fs.onDataReceived(target, data);
+            } else if (mc.screen instanceof FinesViewScreen fv) {
+                fv.onDataReceived(target, data);
+            } else if (mc.screen instanceof PhoneScreen ps && mc.player != null && target.equals(mc.player.getUUID())) {
+                ps.onSelfData(data);
+            } else if (mc.screen instanceof PhoneBaseScreen pbs && mc.player != null && target.equals(mc.player.getUUID())) {
+                pbs.onPhoneData(data);
             }
         });
     }
+
     public static void handleTabletAuth(boolean success, String message, List<UUID> uuids, List<String> names) {
         Minecraft mc = Minecraft.getInstance();
         mc.execute(() -> {
@@ -55,22 +59,26 @@ public class ClientPacketHandler {
                     mc.setScreen(new TabletPlayersScreen(uuids, names));
                 } else {
                     String rank = message != null && message.startsWith("BASIC:") ? message.substring(6) : "1";
-                    mc.setScreen(new BasicTabletMainScreen(rank));
+                    mc.setScreen(new com.mvd.wheel.client.gui.BasicTabletMainScreen(rank));
                 }
             } else {
                 ClientSoundHelper.playError();
-                if (mc.screen instanceof TabletLoginScreen ls) {
-                    ls.setError(message);
-                } else if (mc.screen instanceof TabletDocEditScreen es) {
-                    es.setError(message);
-                }
+                if (mc.screen instanceof TabletLoginScreen ls) ls.setError(message);
+                else if (mc.screen instanceof TabletDocEditScreen es) es.setError(message);
             }
         });
     }
+
     public static void handleDocConsent(String requesterName, UUID requesterUuid, int docType) {
         Minecraft mc = Minecraft.getInstance();
-        mc.execute(() -> { if (mc.player != null) { ClientSoundHelper.playTabletBeep(); mc.setScreen(new DocConsentScreen(requesterName, requesterUuid, docType)); } });
+        mc.execute(() -> {
+            if (mc.player != null) {
+                ClientSoundHelper.playTabletBeep();
+                mc.setScreen(new DocConsentScreen(requesterName, requesterUuid, docType));
+            }
+        });
     }
+
     public static void handleDocViewResult(UUID targetUuid, int docType, boolean allowed, String message, CompoundTag data) {
         Minecraft mc = Minecraft.getInstance();
         mc.execute(() -> {
@@ -86,23 +94,42 @@ public class ClientPacketHandler {
             }
         });
     }
+
     public static void handleWantedList(ListTag list) {
         Minecraft mc = Minecraft.getInstance();
-        mc.execute(() -> { if (mc.screen instanceof TabletWantedScreen ws) ws.onWantedListReceived(list); });
-    }
-    public static void handleHistory(ListTag list) {
-        Minecraft mc = Minecraft.getInstance();
-        mc.execute(() -> { if (mc.screen instanceof TabletHistoryScreen hs) hs.onHistoryReceived(list); });
-    }
-    public static void handleBasicTabletAuth(boolean success, String message, String rank) {
-        Minecraft mc = Minecraft.getInstance();
         mc.execute(() -> {
-            if (success) { ClientSoundHelper.playTabletBeep(); mc.setScreen(new BasicTabletMainScreen(rank)); }
-            else { ClientSoundHelper.playError(); if (mc.screen instanceof BasicTabletLoginScreen ls) ls.setError(message); }
+            if (mc.screen instanceof TabletWantedScreen ws) ws.onWantedListReceived(list);
+            else if (mc.screen instanceof BasicWantedViewScreen bws) bws.onWantedListReceived(list);
+            else if (mc.screen instanceof PhoneMvdScreen mvd) mvd.onWanted(list);
         });
     }
-    public static void handleBasicPlayersList(List<UUID> uuids, List<String> names) {
+
+    public static void handleMessages(ListTag list) {
         Minecraft mc = Minecraft.getInstance();
-        mc.execute(() -> { if (mc.screen instanceof BasicPlayersScreen ps) ps.onPlayersReceived(uuids, names); });
+        mc.execute(() -> {
+            if (mc.screen instanceof PhoneMaxScreen ms) ms.onMessages(list);
+            else if (mc.screen instanceof PhoneChatScreen cs) cs.onMessages(list);
+        });
+    }
+
+    public static void handleDirectory(ListTag list) {
+        Minecraft mc = Minecraft.getInstance();
+        mc.execute(() -> {
+            if (mc.screen instanceof PhoneContactsScreen cs) cs.onDirectory(list);
+        });
+    }
+
+    public static void handleIncomingCall(String fromName, String fromNumber, UUID fromUuid) {
+        Minecraft mc = Minecraft.getInstance();
+        mc.execute(() -> mc.setScreen(new IncomingCallScreen(fromName, fromNumber, fromUuid)));
+    }
+
+    public static void handleCallResult(boolean success, String message) {
+        Minecraft mc = Minecraft.getInstance();
+        mc.execute(() -> {
+            if (mc.player != null) {
+                mc.player.displayClientMessage(Component.literal((success ? "§a" : "§c") + message), false);
+            }
+        });
     }
 }

@@ -6,6 +6,7 @@ import com.mvd.wheel.network.ModNetwork;
 import com.mvd.wheel.network.RequestWheelDataPacket;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -13,11 +14,14 @@ import net.minecraft.network.chat.Component;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
+import java.util.Locale;
 
 public class PhoneScreen extends Screen {
     private int bodyX, bodyY, bodyW, bodyH;
     private int scrX, scrY, scrW, scrH;
+    private int sbX, sbY, sbW, sbH;
     private String phoneNumber = "";
+    private EditBox searchField;
 
     private static final String[] APP_NAMES = {
             "Гос Услуги", "БульбаБанк", "Камера", "Галерея",
@@ -34,14 +38,25 @@ public class PhoneScreen extends Screen {
 
     @Override
     protected void init() {
-        bodyW = Math.min(230, width - 12);
-        bodyH = Math.min(390, height - 10);
+        bodyW = Math.min(240, width - 12);
+        bodyH = Math.min(400, height - 10);
         bodyX = (width - bodyW) / 2;
         bodyY = (height - bodyH) / 2;
         scrX = bodyX + 10;
         scrY = bodyY + 26;
         scrW = bodyW - 20;
         scrH = bodyH - 52;
+
+        sbX = scrX + 6;
+        sbY = scrY + 14;
+        sbW = scrW - 12;
+        sbH = 18;
+
+        searchField = new EditBox(font, sbX + 4, sbY + 3, sbW - 8, 12, Component.literal("Поиск..."));
+        searchField.setMaxLength(32);
+        searchField.setBordered(false);
+        searchField.setTextColor(0xFF365314);
+        addRenderableWidget(searchField);
 
         if (minecraft != null && minecraft.player != null) {
             ModNetwork.CHANNEL.sendToServer(new RequestWheelDataPacket(minecraft.player.getUUID()));
@@ -51,7 +66,12 @@ public class PhoneScreen extends Screen {
     }
 
     public void onSelfData(CompoundTag data) {
-        if (data != null) phoneNumber = data.getString("PhoneNumber");
+        if (data != null) {
+            phoneNumber = data.getString("PhoneNumber");
+            if (minecraft != null && minecraft.player != null) {
+                ClientDocCache.set(minecraft.player.getUUID(), data);
+            }
+        }
     }
 
     private String resolvePhoneNumber() {
@@ -69,6 +89,12 @@ public class PhoneScreen extends Screen {
         return phoneNumber == null ? "" : phoneNumber;
     }
 
+    private boolean isAppVisible(int idx) {
+        if (searchField == null) return true;
+        String f = searchField.getValue().trim().toLowerCase(Locale.ROOT);
+        return f.isEmpty() || APP_NAMES[idx].toLowerCase(Locale.ROOT).contains(f);
+    }
+
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         renderBackground(g);
@@ -81,13 +107,25 @@ public class PhoneScreen extends Screen {
         g.fillGradient(scrX, scrY, scrX + scrW, scrY + scrH / 2, 0xFF14532D, 0xFF3F6212);
         g.fillGradient(scrX, scrY + scrH / 2, scrX + scrW, scrY + scrH, 0xFF65A30D, 0xFF1A2E05);
 
-        int sbX = scrX + 6, sbY = scrY + 8, sbW = scrW - 12, sbH = 18;
+        // Stars
+        g.fill(scrX + 18, scrY + 30, scrX + 20, scrY + 32, 0x88FFFFFF);
+        g.fill(scrX + scrW - 30, scrY + 26, scrX + scrW - 28, scrY + 28, 0x88FFFFFF);
+        g.fill(scrX + scrW - 50, scrY + 52, scrX + scrW - 48, scrY + 54, 0x66FFFFFF);
+        g.fill(scrX + 36, scrY + 58, scrX + 38, scrY + 60, 0x66FFFFFF);
+
+        // Status bar
+        String time = LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm"));
+        g.drawString(font, time, scrX + 6, scrY + 2, 0xFFFFFFFF);
+        g.fill(scrX + scrW - 18, scrY + 4, scrX + scrW - 6, scrY + 10, 0xFFFFFFFF);
+        g.fill(scrX + scrW - 16, scrY + 6, scrX + scrW - 8, scrY + 8, PhoneStyle.LIME);
+
+        // Search background
         g.fill(sbX, sbY, sbX + sbW, sbY + sbH, 0xFFF7FEE7);
         PhoneStyle.drawBorder(g, sbX, sbY, sbW, sbH, PhoneStyle.LIME_DIM);
-        String searchText = font.plainSubstrByWidth("Поиск...", sbW - 22);
-        g.drawString(font, searchText, sbX + 6, sbY + 5, 0xFF365314);
+        if (searchField != null && searchField.getValue().isEmpty()) {
+            g.drawString(font, "Поиск...", sbX + 4, sbY + 5, 0xFF708060);
+        }
 
-        String time = LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm"));
         String day = switch (LocalDate.now().getDayOfWeek()) {
             case MONDAY -> "ПОНЕДЕЛЬНИК";
             case TUESDAY -> "ВТОРНИК";
@@ -97,18 +135,21 @@ public class PhoneScreen extends Screen {
             case SATURDAY -> "СУББОТА";
             case SUNDAY -> "ВОСКРЕСЕНЬЕ";
         };
-        g.drawCenteredString(font, time, scrX + scrW / 2, scrY + 34, 0xFFFFFFFF);
-        g.drawCenteredString(font, day, scrX + scrW / 2, scrY + 48, 0xFFE0F2D0);
+        g.drawCenteredString(font, time, scrX + scrW / 2, scrY + 38, 0xFFFFFFFF);
+        g.drawCenteredString(font, day, scrX + scrW / 2, scrY + 52, 0xFFE0F2D0);
 
-        int cols = 4, rows = 2;
-        int iconSize = 22;
+        int cols = 3, rows = 3;
+        int iconSize = 24;
         int cellW = (scrW - 8) / cols;
-        int gridTop = scrY + 72;
-        int rowGap = 46;
+        int gridTop = scrY + 70;
+        int rowGap = 48;
 
+        boolean any = false;
         for (int r = 0; r < rows; r++) {
             for (int c = 0; c < cols; c++) {
                 int idx = r * cols + c;
+                if (idx >= APP_NAMES.length || !isAppVisible(idx)) continue;
+                any = true;
                 int ix = scrX + 4 + c * cellW + (cellW - iconSize) / 2;
                 int iy = gridTop + r * rowGap;
                 boolean hovered = mouseX >= ix && mouseX <= ix + iconSize
@@ -123,6 +164,9 @@ public class PhoneScreen extends Screen {
                 g.drawCenteredString(font, name, scrX + 4 + c * cellW + cellW / 2,
                         iy + iconSize + 4, 0xFFFFFFFF);
             }
+        }
+        if (!any) {
+            g.drawCenteredString(font, "Ничего не найдено", scrX + scrW / 2, gridTop + 20, PhoneStyle.TEXT_GRAY);
         }
 
         int navY = scrY + scrH - 18;
@@ -140,6 +184,8 @@ public class PhoneScreen extends Screen {
             String simLine = font.plainSubstrByWidth("SIM: " + resolvePhoneNumber(), scrW - 8);
             g.drawString(font, simLine, scrX + 6, navY - 10, 0xFFD9F99D);
         }
+
+        super.render(g, mouseX, mouseY, partialTick);
     }
 
     private void drawAppGlyph(GuiGraphics g, int idx, int ix, int iy, int size) {
@@ -186,14 +232,15 @@ public class PhoneScreen extends Screen {
     }
 
     private int appAt(double mx, double my) {
-        int cols = 4, rows = 2;
-        int iconSize = 22;
+        int cols = 3, rows = 3;
+        int iconSize = 24;
         int cellW = (scrW - 8) / cols;
-        int gridTop = scrY + 72;
-        int rowGap = 46;
+        int gridTop = scrY + 70;
+        int rowGap = 48;
         for (int r = 0; r < rows; r++) {
             for (int c = 0; c < cols; c++) {
                 int idx = r * cols + c;
+                if (idx >= APP_NAMES.length || !isAppVisible(idx)) continue;
                 int ix = scrX + 4 + c * cellW + (cellW - iconSize) / 2;
                 int iy = gridTop + r * rowGap;
                 if (mx >= ix && mx <= ix + iconSize && my >= iy && my <= iy + iconSize) return idx;
@@ -204,6 +251,7 @@ public class PhoneScreen extends Screen {
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (super.mouseClicked(mouseX, mouseY, button)) return true;
         if (button == 0) {
             int navY = scrY + scrH - 18;
             if (mouseY >= navY && mouseY <= scrY + scrH && mouseX <= scrX + scrW / 3) {
@@ -231,7 +279,7 @@ public class PhoneScreen extends Screen {
                 return true;
             }
         }
-        return super.mouseClicked(mouseX, mouseY, button);
+        return false;
     }
 
     @Override

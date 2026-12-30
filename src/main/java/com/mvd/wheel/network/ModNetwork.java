@@ -40,6 +40,16 @@ public class ModNetwork {
         CHANNEL.registerMessage(id++, BasicLoginResultPacket.class,
                 BasicLoginResultPacket::encode, BasicLoginResultPacket::decode,
                 BasicLoginResultPacket::handle);
+        CHANNEL.registerMessage(id++, CreateCardPacket.class,
+                CreateCardPacket::encode, CreateCardPacket::decode, CreateCardPacket::handle);
+        CHANNEL.registerMessage(id++, PayFinePacket.class,
+                PayFinePacket::encode, PayFinePacket::decode, PayFinePacket::handle);
+        CHANNEL.registerMessage(id++, SendMessagePacket.class,
+                SendMessagePacket::encode, SendMessagePacket::decode, SendMessagePacket::handle);
+        CHANNEL.registerMessage(id++, RequestMessagesPacket.class,
+                RequestMessagesPacket::encode, RequestMessagesPacket::decode, RequestMessagesPacket::handle);
+        CHANNEL.registerMessage(id++, MessagesPacket.class,
+                MessagesPacket::encode, MessagesPacket::decode, MessagesPacket::handle);
         CHANNEL.registerMessage(id++, AnnulDocumentPacket.class, AnnulDocumentPacket::encode, AnnulDocumentPacket::decode, AnnulDocumentPacket::handle);
         CHANNEL.registerMessage(id++, HistoryRequestPacket.class, HistoryRequestPacket::encode, HistoryRequestPacket::decode, HistoryRequestPacket::handle);
         CHANNEL.registerMessage(id++, HistoryPacket.class, HistoryPacket::encode, HistoryPacket::decode, HistoryPacket::handle);

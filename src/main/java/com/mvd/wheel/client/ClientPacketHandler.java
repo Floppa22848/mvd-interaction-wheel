@@ -36,7 +36,17 @@ public class ClientPacketHandler {
             else if (mc.screen instanceof com.mvd.wheel.client.gui.BasicFinesScreen bfs) bfs.onDataReceived(target, data);
         });
     }
-        public static void handleTabletAuth(boolean success, String message, List<UUID> uuids, List<String> names) {
+            public static void handleMessages(net.minecraft.nbt.ListTag list) {
+        Minecraft mc = Minecraft.getInstance();
+        mc.execute(() -> {
+            if (mc.screen instanceof com.mvd.wheel.client.gui.PhoneMaxScreen ms) {
+                ms.onMessages(list);
+            } else if (mc.screen instanceof com.mvd.wheel.client.gui.PhoneMvdScreen mvd) {
+                mvd.onWanted(list);
+            }
+        });
+    }
+    public static void handleTabletAuth(boolean success, String message, List<UUID> uuids, List<String> names) {
         Minecraft mc = Minecraft.getInstance();
         mc.execute(() -> {
             if (success) {

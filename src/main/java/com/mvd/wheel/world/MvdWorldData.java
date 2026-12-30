@@ -16,6 +16,7 @@ public class MvdWorldData extends SavedData {
     private ListTag wanted = new ListTag();
     private ListTag basicUsers = new ListTag();
     private ListTag phoneRegistry = new ListTag();
+    private ListTag messages = new ListTag();
     private ListTag knownPlayers = new ListTag();
     private CompoundTag allDocs = new CompoundTag();
     private ListTag history = new ListTag();
@@ -32,6 +33,7 @@ public class MvdWorldData extends SavedData {
         data.wanted = tag.getList("Wanted", 10);
         data.basicUsers = tag.getList("BasicUsers", 10);
         data.phoneRegistry = tag.getList("PhoneRegistry", 10);
+        data.messages = tag.getList("Messages", 10);
         data.knownPlayers = tag.getList("KnownPlayers", 10);
         data.allDocs = tag.getCompound("AllDocs");
         data.history = tag.getList("History", 10);
@@ -45,6 +47,7 @@ public class MvdWorldData extends SavedData {
         tag.put("Wanted", wanted);
         tag.put("BasicUsers", basicUsers);
         tag.put("PhoneRegistry", phoneRegistry);
+        tag.put("Messages", messages);
         tag.put("KnownPlayers", knownPlayers);
         tag.put("AllDocs", allDocs);
         tag.put("History", history);

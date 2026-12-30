@@ -4,7 +4,7 @@ plugins {
     id 'net.minecraftforge.gradle' version '6.0.54'
 }
 
-version = '1.0.19'
+version = '1.0.20'
 group = 'com.mvd.wheel'
 
 base { archivesName = 'mvdwheel' }

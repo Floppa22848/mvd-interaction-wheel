@@ -93,6 +93,8 @@ public class ClientPacketHandler {
         mc.execute(() -> {
             if (mc.screen instanceof BasicWantedAddScreen was) {
                 was.onPlayers(uuids, names);
+            } else if (mc.screen instanceof BasicPlayersScreen bps) {
+                bps.onPlayers(uuids, names);
             } else {
                 mc.setScreen(new BasicPlayersScreen(uuids, names));
             }

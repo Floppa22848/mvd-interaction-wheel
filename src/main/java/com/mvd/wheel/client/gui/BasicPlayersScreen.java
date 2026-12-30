@@ -16,6 +16,8 @@ import java.util.Locale;
 import java.util.UUID;
 
 public class BasicPlayersScreen extends Screen {
+    private final int mode;
+    private final String rank;
     private final List<UUID> allUuids;
     private final List<String> allNames;
     private List<UUID> uuids;
@@ -27,12 +29,37 @@ public class BasicPlayersScreen extends Screen {
     private final List<StyledButton> playerButtons = new ArrayList<>();
     private boolean requested = false;
 
+    public BasicPlayersScreen(int mode, String rank) {
+        super(Component.literal("Базовый КПК — Список игроков"));
+        this.mode = mode;
+        this.rank = rank == null ? "1" : rank;
+        ClientAccessHandler.currentBasicRank = this.rank;
+        this.allUuids = new ArrayList<>();
+        this.allNames = new ArrayList<>();
+        this.uuids = new ArrayList<>();
+        this.names = new ArrayList<>();
+        this.requested = false;
+    }
+
     public BasicPlayersScreen(List<UUID> uuids, List<String> names) {
         super(Component.literal("Базовый КПК — Список игроков"));
+        this.mode = 0;
+        this.rank = ClientAccessHandler.currentBasicRank == null ? "1" : ClientAccessHandler.currentBasicRank;
         this.allUuids = uuids == null ? new ArrayList<>() : new ArrayList<>(uuids);
         this.allNames = names == null ? new ArrayList<>() : new ArrayList<>(names);
         this.uuids = new ArrayList<>(this.allUuids);
         this.names = new ArrayList<>(this.allNames);
+        this.requested = true;
+    }
+
+    public void onPlayers(List<UUID> uuids, List<String> names) {
+        this.allUuids.clear();
+        this.allNames.clear();
+        if (uuids != null) this.allUuids.addAll(uuids);
+        if (names != null) this.allNames.addAll(names);
+        applyFilter();
+        page = 0;
+        rebuildWidgets();
     }
 
     private int calcPerPage() {
@@ -79,7 +106,7 @@ public class BasicPlayersScreen extends Screen {
         addRenderableWidget(new StyledButton(width / 2 - 48, navY, 96, 20,
                 Component.literal("Назад"), b -> {
             ClientSoundHelper.playWheelSelect();
-            Minecraft.getInstance().setScreen(new BasicTabletMainScreen(ClientAccessHandler.currentBasicRank));
+            Minecraft.getInstance().setScreen(new BasicTabletMainScreen(rank));
         }));
 
         updatePlayerButtons();

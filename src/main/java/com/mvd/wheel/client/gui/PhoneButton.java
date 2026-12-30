@@ -35,7 +35,7 @@ public class PhoneButton extends Button {
     }
 
     @Override
-    protected void updateWidgetNarration(NarrationElementOutput out) {
+    public void updateWidgetNarration(NarrationElementOutput out) {
         out.add(NarratedElementType.TITLE, this.getMessage());
     }
 

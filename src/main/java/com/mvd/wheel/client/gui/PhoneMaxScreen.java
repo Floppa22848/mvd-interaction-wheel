@@ -25,7 +25,7 @@ public class PhoneMaxScreen extends PhoneBaseScreen {
     protected void buildWidgets() {
         addRenderableWidget(new PhoneButton(bx + 10, by + 28, bw - 20, 20,
                 Component.literal("Выбрать игрока"), b -> {
-            ClientSoundHelper.playPageSelect();
+            ClientSoundHelper.playWheelSelect();
             Minecraft.getInstance().setScreen(new PhoneContactsScreen(false));
         }));
         ModNetwork.CHANNEL.sendToServer(new RequestMessagesPacket());

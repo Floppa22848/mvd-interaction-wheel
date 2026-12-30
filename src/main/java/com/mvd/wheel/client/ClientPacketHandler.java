@@ -132,4 +132,76 @@ public class ClientPacketHandler {
             }
         });
     }
+
+    public static void handleBasicPlayersList(List<UUID> uuids, List<String> names) {
+        Minecraft mc = Minecraft.getInstance();
+        mc.execute(() -> {
+            if (mc.screen != null) {
+                try {
+                    java.lang.reflect.Method m = mc.screen.getClass().getMethod("onPlayersList", List.class, List.class);
+                    m.invoke(mc.screen, uuids, names);
+                    return;
+                } catch (Throwable ignored) {}
+            }
+            try {
+                Class<?> cls = Class.forName("com.mvd.wheel.client.gui.BasicPlayersScreen");
+                for (java.lang.reflect.Constructor<?> c : cls.getConstructors()) {
+                    Class<?>[] pt = c.getParameterTypes();
+                    if (pt.length == 2 && List.class.isAssignableFrom(pt[0]) && List.class.isAssignableFrom(pt[1])) {
+                        mc.setScreen((net.minecraft.client.gui.screens.Screen) c.newInstance(uuids, names));
+                        return;
+                    }
+                    if (pt.length == 1 && List.class.isAssignableFrom(pt[0])) {
+                        mc.setScreen((net.minecraft.client.gui.screens.Screen) c.newInstance(uuids));
+                        return;
+                    }
+                }
+            } catch (Throwable ignored) {}
+        });
+    }
+
+    public static void handleBasicTabletAuth(boolean success, String message, String rank) {
+        Minecraft mc = Minecraft.getInstance();
+        mc.execute(() -> {
+            if (success) {
+                ClientSoundHelper.playTabletBeep();
+                mc.setScreen(new com.mvd.wheel.client.gui.BasicTabletMainScreen(rank));
+            } else {
+                ClientSoundHelper.playError();
+                if (mc.player != null) mc.player.displayClientMessage(Component.literal("§c" + message), false);
+            }
+        });
+    }
+
+    public static void handleHistory(ListTag history) {
+        Minecraft mc = Minecraft.getInstance();
+        mc.execute(() -> {
+            if (mc.screen != null) {
+                try {
+                    java.lang.reflect.Method m = mc.screen.getClass().getMethod("onHistory", ListTag.class);
+                    m.invoke(mc.screen, history);
+                    return;
+                } catch (Throwable ignored) {}
+            }
+            try {
+                Class<?> cls = Class.forName("com.mvd.wheel.client.gui.TabletHistoryScreen");
+                for (java.lang.reflect.Constructor<?> c : cls.getConstructors()) {
+                    Class<?>[] pt = c.getParameterTypes();
+                    if (pt.length == 1 && ListTag.class.isAssignableFrom(pt[0])) {
+                        mc.setScreen((net.minecraft.client.gui.screens.Screen) c.newInstance(history));
+                        return;
+                    }
+                    if (pt.length == 0) {
+                        Object screen = c.newInstance();
+                        try {
+                            java.lang.reflect.Method m = cls.getMethod("onHistory", ListTag.class);
+                            m.invoke(screen, history);
+                        } catch (Throwable ignored) {}
+                        mc.setScreen((net.minecraft.client.gui.screens.Screen) screen);
+                        return;
+                    }
+                }
+            } catch (Throwable ignored) {}
+        });
+    }
 }

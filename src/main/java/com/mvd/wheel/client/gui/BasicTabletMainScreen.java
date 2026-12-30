@@ -78,9 +78,11 @@ public class BasicTabletMainScreen extends Screen {
     }
 
     private ResourceLocation getSkin() {
-        if (Minecraft.getInstance().player instanceof AbstractClientPlayer acp) {
-            return acp.getSkinTextureLocation();
+        if (Minecraft.getInstance().player != null) {
+            return Minecraft.getInstance().player.getSkinTextureLocation();
         }
+        return DefaultPlayerSkin.getDefaultSkin();
+    }
         return DefaultPlayerSkin.getDefaultSkin();
     }
 

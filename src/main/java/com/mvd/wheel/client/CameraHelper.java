@@ -42,7 +42,7 @@ public class CameraHelper {
         Minecraft mc = Minecraft.getInstance();
         String name = "mvd_" + System.currentTimeMillis() + ".png";
         try {
-            Screenshot.grab(mc.gameDirectory, name);
+            Screenshot.grab(mc.gameDirectory, name, mc.getMainRenderTarget(), (net.minecraft.network.chat.Component msg) -> {});
             lastPhotoName = name;
         } catch (Exception e) {
             e.printStackTrace();

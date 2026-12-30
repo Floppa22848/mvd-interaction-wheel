@@ -7,7 +7,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.PlayerFaceRenderer;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.resources.DefaultPlayerSkin;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -78,11 +77,10 @@ public class BasicTabletMainScreen extends Screen {
     }
 
     private ResourceLocation getSkin() {
-        if (Minecraft.getInstance().player != null) {
-            return Minecraft.getInstance().player.getSkinTextureLocation();
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player != null) {
+            return mc.player.getSkinTextureLocation();
         }
-        return DefaultPlayerSkin.getDefaultSkin();
-    }
         return DefaultPlayerSkin.getDefaultSkin();
     }
 

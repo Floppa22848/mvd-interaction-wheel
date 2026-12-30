@@ -26,6 +26,8 @@ public class TabletAuthPacket {
                 return;
             }
             MvdWorldData data = MvdWorldData.get(sender.server);
+            boolean isBasic = false;
+            boolean isBasic = false;
             if (!data.isRegistered()) data.register(sender.getUUID(), p.password);
             else if (!data.checkPassword(sender.getUUID(), p.password)) {
                 ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> sender), new TabletAuthResultPacket(false, "Доступ запрещён", new ArrayList<>(), new ArrayList<>()));
@@ -43,7 +45,7 @@ public class TabletAuthPacket {
             data.addKnownPlayer(sender.getUUID(), sender.getName().getString());
             List<UUID> uuids = new ArrayList<>(map.keySet());
             List<String> names = new ArrayList<>(map.values());
-            ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> sender), new TabletAuthResultPacket(true, "OK", uuids, names));
+            ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> sender), new TabletAuthResultPacket(true, "OK", (isBasic ? 1 : uuids), names));
         });
         ctx.get().setPacketHandled(true);
     }

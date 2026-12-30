@@ -28,6 +28,18 @@ public class ModNetwork {
         CHANNEL.registerMessage(id++, WantedListRequestPacket.class, WantedListRequestPacket::encode, WantedListRequestPacket::decode, WantedListRequestPacket::handle);
         CHANNEL.registerMessage(id++, WantedListPacket.class, WantedListPacket::encode, WantedListPacket::decode, WantedListPacket::handle);
         CHANNEL.registerMessage(id++, WantedActionPacket.class, WantedActionPacket::encode, WantedActionPacket::decode, WantedActionPacket::handle);
+        CHANNEL.registerMessage(id++, BasicAccessListRequestPacket.class,
+                BasicAccessListRequestPacket::encode, BasicAccessListRequestPacket::decode,
+                BasicAccessListRequestPacket::handle);
+        CHANNEL.registerMessage(id++, BasicAccessListPacket.class,
+                BasicAccessListPacket::encode, BasicAccessListPacket::decode,
+                BasicAccessListPacket::handle);
+        CHANNEL.registerMessage(id++, BasicAccessSetPacket.class,
+                BasicAccessSetPacket::encode, BasicAccessSetPacket::decode,
+                BasicAccessSetPacket::handle);
+        CHANNEL.registerMessage(id++, BasicLoginResultPacket.class,
+                BasicLoginResultPacket::encode, BasicLoginResultPacket::decode,
+                BasicLoginResultPacket::handle);
         CHANNEL.registerMessage(id++, AnnulDocumentPacket.class, AnnulDocumentPacket::encode, AnnulDocumentPacket::decode, AnnulDocumentPacket::handle);
         CHANNEL.registerMessage(id++, HistoryRequestPacket.class, HistoryRequestPacket::encode, HistoryRequestPacket::decode, HistoryRequestPacket::handle);
         CHANNEL.registerMessage(id++, HistoryPacket.class, HistoryPacket::encode, HistoryPacket::decode, HistoryPacket::handle);

@@ -14,6 +14,7 @@ public class MvdWorldData extends SavedData {
     private UUID owner;
     private String passwordHash;
     private ListTag wanted = new ListTag();
+    private ListTag basicUsers = new ListTag();
     private ListTag knownPlayers = new ListTag();
     private CompoundTag allDocs = new CompoundTag();
     private ListTag history = new ListTag();
@@ -28,6 +29,7 @@ public class MvdWorldData extends SavedData {
         if (tag.hasUUID("Owner")) data.owner = tag.getUUID("Owner");
         data.passwordHash = tag.getString("PasswordHash");
         data.wanted = tag.getList("Wanted", 10);
+        data.basicUsers = tag.getList("BasicUsers", 10);
         data.knownPlayers = tag.getList("KnownPlayers", 10);
         data.allDocs = tag.getCompound("AllDocs");
         data.history = tag.getList("History", 10);
@@ -39,6 +41,7 @@ public class MvdWorldData extends SavedData {
         if (owner != null) tag.putUUID("Owner", owner);
         if (passwordHash != null) tag.putString("PasswordHash", passwordHash);
         tag.put("Wanted", wanted);
+        tag.put("BasicUsers", basicUsers);
         tag.put("KnownPlayers", knownPlayers);
         tag.put("AllDocs", allDocs);
         tag.put("History", history);
@@ -68,6 +71,50 @@ public class MvdWorldData extends SavedData {
     }
 
     public ListTag getWanted() { return wanted; }
+    public ListTag getBasicUsers() { return basicUsers; }
+
+    public boolean hasBasicAccess(UUID id) {
+        for (int i = 0; i < basicUsers.size(); i++) {
+            CompoundTag t = basicUsers.getCompound(i);
+            if (t.hasUUID("UUID") && t.getUUID("UUID").equals(id)) return t.getBoolean("Granted");
+        }
+        return false;
+    }
+
+    public void setBasicAccess(UUID id, String name, String password) {
+        removeBasicInternal(id);
+        CompoundTag t = new CompoundTag();
+        t.putUUID("UUID", id);
+        t.putString("Name", name == null ? "" : name);
+        t.putString("PasswordHash", sha256(password == null ? "" : password));
+        t.putBoolean("Granted", true);
+        basicUsers.add(t);
+        setDirty();
+    }
+
+    public void removeBasicAccess(UUID id) {
+        if (removeBasicInternal(id)) setDirty();
+    }
+
+    private boolean removeBasicInternal(UUID id) {
+        boolean removed = false;
+        for (int i = basicUsers.size() - 1; i >= 0; i--) {
+            CompoundTag t = basicUsers.getCompound(i);
+            if (t.hasUUID("UUID") && t.getUUID("UUID").equals(id)) { basicUsers.remove(i); removed = true; }
+        }
+        return removed;
+    }
+
+    public boolean checkBasicPassword(UUID id, String password) {
+        for (int i = 0; i < basicUsers.size(); i++) {
+            CompoundTag t = basicUsers.getCompound(i);
+            if (t.hasUUID("UUID") && t.getUUID("UUID").equals(id)) {
+                return t.getBoolean("Granted") && t.getString("PasswordHash").equals(sha256(password == null ? "" : password));
+            }
+        }
+        return false;
+    }
+
 
     public String getWantedReason(UUID id) {
         for (int i = 0; i < wanted.size(); i++) {

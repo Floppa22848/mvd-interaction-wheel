@@ -3,7 +3,7 @@ plugins {
     id 'idea'
     id 'net.minecraftforge.gradle' version '[6.0,6.2)'
 }
-version = '1.0.17'
+version = '1.0.18'
 group = 'com.mvd.wheel'
 base { archivesName = 'mvdwheel' }
 java.toolchain.languageVersion = JavaLanguageVersion.of(17)
@@ -16,6 +16,7 @@ minecraft {
     }
 }
 repositories { mavenCentral() }
+    maven { url = 'https://maven.neoforged.net/releases' }
 dependencies {
     minecraft "net.minecraftforge:forge:1.20.1-47.2.0"
 }

@@ -235,4 +235,38 @@ public class MvdWorldData extends SavedData {
         history.add(t);
         setDirty();
     }
+
+    public ListTag getMessages() { return messages; }
+
+    public void addMessage(String fromNum, String fromName, String toNum, String text) {
+        CompoundTag t = new CompoundTag();
+        t.putString("From", fromNum == null ? "" : fromNum);
+        t.putString("FromName", fromName == null ? "" : fromName);
+        t.putString("To", toNum == null ? "" : toNum);
+        t.putString("Text", text == null ? "" : text);
+        t.putLong("Time", System.currentTimeMillis());
+        messages.add(t);
+        setDirty();
+    }
+
+    public ListTag getMessagesFor(String num) {
+        ListTag res = new ListTag();
+        if (num == null) return res;
+        for (int i = 0; i < messages.size(); i++) {
+            CompoundTag t = messages.getCompound(i);
+            if (num.equals(t.getString("From")) || num.equals(t.getString("To"))) {
+                res.add(t.copy());
+            }
+        }
+        return res;
+    }
+
+    public UUID findUuidByPhone(String num) {
+        if (num == null) return null;
+        for (int i = 0; i < phoneRegistry.size(); i++) {
+            CompoundTag t = phoneRegistry.getCompound(i);
+            if (num.equals(t.getString("Number")) && t.hasUUID("UUID")) return t.getUUID("UUID");
+        }
+        return null;
+    }
 }

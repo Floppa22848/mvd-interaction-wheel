@@ -12,7 +12,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.network.chat.Component;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -79,8 +78,10 @@ public class TabletAccessScreen extends Screen {
         addRenderableWidget(passwordField);
 
         int btnY = panelY + panelH - 58;
-        addRenderableWidget(new StyledButton(width / 2 - 70, btnY, 140, 20,
+        addRenderableWidget(new StyledButton(width / 2 - 140, btnY, 130, 20,
                 Component.literal("Дать доступ"), b -> grantAccess()));
+        addRenderableWidget(new StyledButton(width / 2 + 10, btnY, 130, 20,
+                Component.literal("Забрать доступ"), b -> revokeAccess(), true));
 
         int navY = panelY + panelH - 28;
         addRenderableWidget(new StyledButton(panelX + 10, navY, 44, 20,
@@ -116,6 +117,13 @@ public class TabletAccessScreen extends Screen {
         passwordField.setValue("");
     }
 
+    private void revokeAccess() {
+        if (selectedUuid == null) { errorMsg = "Выберите игрока"; ClientSoundHelper.playError(); return; }
+        errorMsg = "";
+        ModNetwork.CHANNEL.sendToServer(new BasicAccessSetPacket(selectedUuid, selectedName, "", 1));
+        ClientSoundHelper.playWheelSelect();
+    }
+
     public void onAccessListReceived(ListTag list) {
         this.accessList = list == null ? new ListTag() : list;
         rebuildWidgets();
@@ -138,6 +146,12 @@ public class TabletAccessScreen extends Screen {
         int totalPages = Math.max(1, (uuids.size() + perPage - 1) / perPage);
         g.drawString(font, "Стр. " + (page + 1) + "/" + totalPages,
                 panelX + panelW - 72, panelY + 34, UiStyle.TEXT_DIM);
+
+        int granted = 0;
+        for (int i = 0; i < accessList.size(); i++) {
+            if (accessList.getCompound(i).getBoolean("Granted")) granted++;
+        }
+        g.drawString(font, "Выдано доступов: " + granted, panelX + 14, panelY + panelH - 104, UiStyle.TEXT_DIM);
 
         if (!selectedName.isEmpty()) {
             g.drawCenteredString(font, "Выбран: " + selectedName, width / 2, panelY + panelH - 104, UiStyle.TEXT_WHITE);

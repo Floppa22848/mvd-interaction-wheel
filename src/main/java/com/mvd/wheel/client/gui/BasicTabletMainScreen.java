@@ -21,7 +21,12 @@ public class BasicTabletMainScreen extends Screen {
         addRenderableWidget(new StyledButton(cx - bw / 2, y, bw, 24, Component.literal("Аннулировать права"), b -> { ClientSoundHelper.playWheelSelect(); Minecraft.getInstance().setScreen(new BasicPlayersScreen(2, rank)); })); y += step;
         addRenderableWidget(new StyledButton(cx - bw / 2, y, bw, 24, Component.literal("Аннулировать лицензию на оружие"), b -> { ClientSoundHelper.playWheelSelect(); Minecraft.getInstance().setScreen(new BasicPlayersScreen(3, rank)); })); y += step;
         addRenderableWidget(new StyledButton(cx - 60, panelY + panelH - 30, 120, 22, Component.literal("Закрыть"), b -> onClose()));
-    }
+            addRenderableWidget(new StyledButton(width / 2 - 70, height - 40, 140, 20,
+                net.minecraft.network.chat.Component.literal("Розыск"), b -> {
+            com.mvd.wheel.client.ClientSoundHelper.playWheelSelect();
+            net.minecraft.client.Minecraft.getInstance().setScreen(new com.mvd.wheel.client.gui.BasicWantedViewScreen(rank));
+        }));
+}
     private ResourceLocation skin() {
         var p = Minecraft.getInstance().player;
         return p != null ? p.getSkinTextureLocation() : DefaultPlayerSkin.getDefaultSkin();

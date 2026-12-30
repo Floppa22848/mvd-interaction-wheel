@@ -17,6 +17,6 @@ public class ClientAccessHandler {
 
     public static void openBasicTablet(int rank) {
         Minecraft mc = Minecraft.getInstance();
-        mc.execute(() -> mc.setScreen(new BasicTabletMainScreen(rank)));
+        mc.execute(() -> mc.setScreen(new BasicTabletMainScreen(String.valueOf(rank))));
     }
 }

@@ -36,14 +36,24 @@ public class ClientPacketHandler {
             else if (mc.screen instanceof com.mvd.wheel.client.gui.BasicFinesScreen bfs) bfs.onDataReceived(target, data);
         });
     }
-    public static void handleTabletAuth(boolean success, String message, List<UUID> uuids, List<String> names) {
+        public static void handleTabletAuth(boolean success, String message, List<UUID> uuids, List<String> names) {
         Minecraft mc = Minecraft.getInstance();
         mc.execute(() -> {
-            if (success) { ClientSoundHelper.playTabletBeep(); mc.setScreen(new TabletPlayersScreen(uuids, names)); }
-            else {
+            if (success) {
+                ClientSoundHelper.playTabletBeep();
+                if ("GOV".equals(message)) {
+                    mc.setScreen(new TabletPlayersScreen(uuids, names));
+                } else {
+                    String rank = message != null && message.startsWith("BASIC:") ? message.substring(6) : "1";
+                    mc.setScreen(new BasicTabletMainScreen(rank));
+                }
+            } else {
                 ClientSoundHelper.playError();
-                if (mc.screen instanceof TabletLoginScreen ls) ls.setError(message);
-                else if (mc.screen instanceof TabletDocEditScreen es) es.setError(message);
+                if (mc.screen instanceof TabletLoginScreen ls) {
+                    ls.setError(message);
+                } else if (mc.screen instanceof TabletDocEditScreen es) {
+                    es.setError(message);
+                }
             }
         });
     }

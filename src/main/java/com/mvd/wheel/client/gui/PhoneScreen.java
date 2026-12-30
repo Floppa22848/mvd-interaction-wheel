@@ -38,21 +38,21 @@ public class PhoneScreen extends Screen {
 
     @Override
     protected void init() {
-        bodyW = Math.min(240, width - 12);
-        bodyH = Math.min(400, height - 10);
+        bodyW = Math.min(240, width - 10);
+        bodyH = Math.min(400, height - 6);
         bodyX = (width - bodyW) / 2;
         bodyY = (height - bodyH) / 2;
-        scrX = bodyX + 10;
-        scrY = bodyY + 26;
-        scrW = bodyW - 20;
-        scrH = bodyH - 52;
+        scrX = bodyX + 8;
+        scrY = bodyY + 22;
+        scrW = bodyW - 16;
+        scrH = bodyH - 44;
 
-        sbX = scrX + 6;
-        sbY = scrY + 14;
-        sbW = scrW - 12;
-        sbH = 18;
+        sbX = scrX + 4;
+        sbY = scrY + 16;
+        sbW = scrW - 8;
+        sbH = 16;
 
-        searchField = new EditBox(font, sbX + 4, sbY + 3, sbW - 8, 12, Component.literal("Поиск..."));
+        searchField = new EditBox(font, sbX + 3, sbY + 2, sbW - 6, 12, Component.literal("Поиск..."));
         searchField.setMaxLength(32);
         searchField.setBordered(false);
         searchField.setTextColor(0xFF365314);
@@ -95,37 +95,44 @@ public class PhoneScreen extends Screen {
         return f.isEmpty() || APP_NAMES[idx].toLowerCase(Locale.ROOT).contains(f);
     }
 
+    private int navY() { return scrY + scrH - 14; }
+    private int gridTop() { return scrY + 54; }
+    private int iconSize() { return 20; }
+    private int rowGap() {
+        int avail = navY() - 4 - gridTop();
+        return Math.max(32, Math.min(42, avail / 3));
+    }
+
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         renderBackground(g);
 
         g.fill(bodyX, bodyY, bodyX + bodyW, bodyY + bodyH, 0xFF0C140C);
         PhoneStyle.drawBorder(g, bodyX, bodyY, bodyW, bodyH, PhoneStyle.LIME_BORDER);
-        g.fill(bodyX + bodyW / 2 - 16, bodyY + 10, bodyX + bodyW / 2 + 16, bodyY + 13, 0xFF2B3A2B);
-        g.fill(bodyX + bodyW / 2 + 26, bodyY + 9, bodyX + bodyW / 2 + 31, bodyY + 14, 0xFF0C3A1A);
+        g.fill(bodyX + bodyW / 2 - 14, bodyY + 8, bodyX + bodyW / 2 + 14, bodyY + 11, 0xFF2B3A2B);
+        g.fill(bodyX + bodyW / 2 + 22, bodyY + 7, bodyX + bodyW / 2 + 27, bodyY + 12, 0xFF0C3A1A);
 
         g.fillGradient(scrX, scrY, scrX + scrW, scrY + scrH / 2, 0xFF14532D, 0xFF3F6212);
         g.fillGradient(scrX, scrY + scrH / 2, scrX + scrW, scrY + scrH, 0xFF65A30D, 0xFF1A2E05);
 
-        // Stars
-        g.fill(scrX + 18, scrY + 30, scrX + 20, scrY + 32, 0x88FFFFFF);
-        g.fill(scrX + scrW - 30, scrY + 26, scrX + scrW - 28, scrY + 28, 0x88FFFFFF);
-        g.fill(scrX + scrW - 50, scrY + 52, scrX + scrW - 48, scrY + 54, 0x66FFFFFF);
-        g.fill(scrX + 36, scrY + 58, scrX + 38, scrY + 60, 0x66FFFFFF);
-
-        // Status bar
+        // Status bar: time left, SIM center/right, battery far right
         String time = LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm"));
-        g.drawString(font, time, scrX + 6, scrY + 2, 0xFFFFFFFF);
-        g.fill(scrX + scrW - 18, scrY + 4, scrX + scrW - 6, scrY + 10, 0xFFFFFFFF);
-        g.fill(scrX + scrW - 16, scrY + 6, scrX + scrW - 8, scrY + 8, PhoneStyle.LIME);
+        g.drawString(font, time, scrX + 4, scrY + 3, 0xFFFFFFFF);
+        String sim = resolvePhoneNumber();
+        String simLabel = sim.isEmpty() ? "Нет SIM" : "SIM: " + sim;
+        simLabel = font.plainSubstrByWidth(simLabel, scrW - 52);
+        g.drawString(font, simLabel, scrX + 34, scrY + 3, sim.isEmpty() ? PhoneStyle.TEXT_RED : 0xFFD9F99D);
+        g.fill(scrX + scrW - 14, scrY + 5, scrX + scrW - 4, scrY + 10, 0xFFFFFFFF);
+        g.fill(scrX + scrW - 12, scrY + 7, scrX + scrW - 6, scrY + 8, PhoneStyle.LIME);
 
-        // Search background
+        // Search bar
         g.fill(sbX, sbY, sbX + sbW, sbY + sbH, 0xFFF7FEE7);
         PhoneStyle.drawBorder(g, sbX, sbY, sbW, sbH, PhoneStyle.LIME_DIM);
         if (searchField != null && searchField.getValue().isEmpty()) {
-            g.drawString(font, "Поиск...", sbX + 4, sbY + 5, 0xFF708060);
+            g.drawString(font, "Поиск...", sbX + 3, sbY + 4, 0xFF708060);
         }
 
+        // Clock + day compact
         String day = switch (LocalDate.now().getDayOfWeek()) {
             case MONDAY -> "ПОНЕДЕЛЬНИК";
             case TUESDAY -> "ВТОРНИК";
@@ -135,14 +142,14 @@ public class PhoneScreen extends Screen {
             case SATURDAY -> "СУББОТА";
             case SUNDAY -> "ВОСКРЕСЕНЬЕ";
         };
-        g.drawCenteredString(font, time, scrX + scrW / 2, scrY + 38, 0xFFFFFFFF);
-        g.drawCenteredString(font, day, scrX + scrW / 2, scrY + 52, 0xFFE0F2D0);
+        g.drawCenteredString(font, time, scrX + scrW / 2, scrY + 34, 0xFFFFFFFF);
+        g.drawCenteredString(font, day, scrX + scrW / 2, scrY + 45, 0xFFE0F2D0);
 
         int cols = 3, rows = 3;
-        int iconSize = 24;
-        int cellW = (scrW - 8) / cols;
-        int gridTop = scrY + 70;
-        int rowGap = 48;
+        int iconSize = iconSize();
+        int cellW = (scrW - 6) / cols;
+        int gridTop = gridTop();
+        int rowGap = rowGap();
 
         boolean any = false;
         for (int r = 0; r < rows; r++) {
@@ -150,7 +157,7 @@ public class PhoneScreen extends Screen {
                 int idx = r * cols + c;
                 if (idx >= APP_NAMES.length || !isAppVisible(idx)) continue;
                 any = true;
-                int ix = scrX + 4 + c * cellW + (cellW - iconSize) / 2;
+                int ix = scrX + 3 + c * cellW + (cellW - iconSize) / 2;
                 int iy = gridTop + r * rowGap;
                 boolean hovered = mouseX >= ix && mouseX <= ix + iconSize
                         && mouseY >= iy && mouseY <= iy + iconSize;
@@ -161,28 +168,28 @@ public class PhoneScreen extends Screen {
                 drawAppGlyph(g, idx, ix, iy, iconSize);
 
                 String name = font.plainSubstrByWidth(APP_NAMES[idx], cellW + 2);
-                g.drawCenteredString(font, name, scrX + 4 + c * cellW + cellW / 2,
-                        iy + iconSize + 4, 0xFFFFFFFF);
+                g.drawCenteredString(font, name, scrX + 3 + c * cellW + cellW / 2,
+                        iy + iconSize + 2, 0xFFFFFFFF);
             }
         }
         if (!any) {
-            g.drawCenteredString(font, "Ничего не найдено", scrX + scrW / 2, gridTop + 20, PhoneStyle.TEXT_GRAY);
+            g.drawCenteredString(font, "Ничего не найдено", scrX + scrW / 2, gridTop + 16, PhoneStyle.TEXT_GRAY);
         }
 
-        int navY = scrY + scrH - 18;
-        g.fill(scrX, navY, scrX + scrW, scrY + scrH, 0x99000000);
-        g.drawCenteredString(font, "<", scrX + scrW / 6, navY + 5, 0xFFFFFFFF);
-        g.drawCenteredString(font, "O", scrX + scrW / 2, navY + 5, 0xFFFFFFFF);
-        g.drawCenteredString(font, "[]", scrX + scrW - scrW / 6, navY + 5, 0xFFFFFFFF);
+        // Nav bar
+        int navY = navY();
+        g.fill(scrX, navY, scrX + scrW, scrY + scrH, 0xAA050A05);
+        g.hLine(scrX, scrX + scrW - 1, navY, PhoneStyle.LIME_BORDER);
+        g.drawCenteredString(font, "<", scrX + scrW / 6, navY + 3, 0xFFFFFFFF);
+        g.drawCenteredString(font, "O", scrX + scrW / 2, navY + 3, 0xFFFFFFFF);
+        g.drawCenteredString(font, "[]", scrX + scrW - scrW / 6, navY + 3, 0xFFFFFFFF);
 
-        if (resolvePhoneNumber().trim().isEmpty()) {
-            g.fill(scrX, scrY + 62, scrX + scrW, scrY + scrH - 18, 0xCC050A05);
-            g.drawCenteredString(font, "Нет SIM-карты", scrX + scrW / 2, scrY + scrH / 2 - 26, PhoneStyle.TEXT_RED);
-            g.drawCenteredString(font, "Получите SIM в банкомате", scrX + scrW / 2, scrY + scrH / 2 - 10, PhoneStyle.TEXT_GRAY);
-            g.drawCenteredString(font, "Тест: /mvd sim 12345678", scrX + scrW / 2, scrY + scrH / 2 + 8, PhoneStyle.TEXT_DIM);
-        } else {
-            String simLine = font.plainSubstrByWidth("SIM: " + resolvePhoneNumber(), scrW - 8);
-            g.drawString(font, simLine, scrX + 6, navY - 10, 0xFFD9F99D);
+        // SIM lock overlay only over grid
+        if (sim.trim().isEmpty()) {
+            g.fill(scrX, gridTop - 4, scrX + scrW, navY, 0xCC050A05);
+            g.drawCenteredString(font, "Нет SIM-карты", scrX + scrW / 2, gridTop + 24, PhoneStyle.TEXT_RED);
+            g.drawCenteredString(font, "Получите SIM в банкомате", scrX + scrW / 2, gridTop + 38, PhoneStyle.TEXT_GRAY);
+            g.drawCenteredString(font, "Тест: /mvd sim 12345678", scrX + scrW / 2, gridTop + 54, PhoneStyle.TEXT_DIM);
         }
 
         super.render(g, mouseX, mouseY, partialTick);
@@ -192,40 +199,40 @@ public class PhoneScreen extends Screen {
         int cx = ix + size / 2, cy = iy + size / 2;
         switch (idx) {
             case 0 -> {
-                g.fill(cx - 5, cy - 6, cx + 5, cy + 6, 0xFFFFFFFF);
-                g.fill(cx - 3, cy - 3, cx + 3, cy - 2, 0xFF365314);
-                g.fill(cx - 3, cy, cx + 3, cy + 1, 0xFF365314);
+                g.fill(cx - 4, cy - 5, cx + 4, cy + 5, 0xFFFFFFFF);
+                g.fill(cx - 2, cy - 3, cx + 2, cy - 2, 0xFF365314);
+                g.fill(cx - 2, cy, cx + 2, cy + 1, 0xFF365314);
             }
             case 1 -> {
-                g.fill(cx - 7, cy - 4, cx + 7, cy + 4, 0xFFFDE047);
-                g.fill(cx - 7, cy - 1, cx + 7, cy + 1, 0xFF4D7C0F);
+                g.fill(cx - 6, cy - 3, cx + 6, cy + 3, 0xFFFDE047);
+                g.fill(cx - 6, cy - 1, cx + 6, cy + 1, 0xFF4D7C0F);
             }
             case 2 -> {
-                g.fill(cx - 6, cy - 4, cx + 6, cy + 5, 0xFF1A2E05);
-                g.fill(cx - 3, cy - 2, cx + 3, cy + 3, 0xFFA3E635);
+                g.fill(cx - 5, cy - 4, cx + 5, cy + 4, 0xFF1A2E05);
+                g.fill(cx - 3, cy - 2, cx + 3, cy + 2, 0xFFA3E635);
                 g.fill(cx - 1, cy, cx + 1, cy + 1, 0xFF14532D);
             }
             case 3 -> {
-                g.fill(cx - 6, cy - 4, cx + 6, cy + 5, 0xFFECFCCB);
-                g.fill(cx - 6, cy + 1, cx + 6, cy + 5, 0xFF3F6212);
-                g.fill(cx - 2, cy - 3, cx + 2, cy + 1, 0xFFFDE047);
+                g.fill(cx - 5, cy - 4, cx + 5, cy + 4, 0xFFECFCCB);
+                g.fill(cx - 5, cy + 1, cx + 5, cy + 4, 0xFF3F6212);
+                g.fill(cx - 2, cy - 3, cx + 2, cy, 0xFFFDE047);
             }
             case 4 -> {
-                g.fill(cx - 6, cy - 4, cx + 6, cy + 4, 0xFFFFFFFF);
-                g.fill(cx - 4, cy - 2, cx + 4, cy, 0xFF65A30D);
-                g.fill(cx - 2, cy + 2, cx + 2, cy + 5, 0xFFFFFFFF);
+                g.fill(cx - 5, cy - 4, cx + 5, cy + 3, 0xFFFFFFFF);
+                g.fill(cx - 3, cy - 2, cx + 3, cy, 0xFF65A30D);
+                g.fill(cx - 2, cy + 2, cx + 2, cy + 4, 0xFFFFFFFF);
             }
             case 5 -> {
-                g.fill(cx - 5, cy - 5, cx + 5, cy + 5, 0xFFD9F99D);
+                g.fill(cx - 4, cy - 4, cx + 4, cy + 4, 0xFFD9F99D);
                 g.fill(cx - 3, cy - 3, cx - 1, cy + 3, 0xFF4D7C0F);
                 g.fill(cx + 1, cy - 3, cx + 3, cy + 3, 0xFF4D7C0F);
             }
             case 6 -> {
-                g.fill(cx - 5, cy - 5, cx + 5, cy + 5, 0xFFA3B18A);
+                g.fill(cx - 4, cy - 4, cx + 4, cy + 4, 0xFFA3B18A);
                 g.fill(cx - 2, cy - 2, cx + 2, cy + 2, 0xFF1A2E05);
             }
             case 7 -> {
-                g.fill(cx - 5, cy - 5, cx + 5, cy + 4, 0xFF3F6212);
+                g.fill(cx - 4, cy - 4, cx + 4, cy + 4, 0xFF3F6212);
                 g.fill(cx - 1, cy - 3, cx + 1, cy + 2, 0xFFFDE047);
             }
         }
@@ -233,15 +240,15 @@ public class PhoneScreen extends Screen {
 
     private int appAt(double mx, double my) {
         int cols = 3, rows = 3;
-        int iconSize = 24;
-        int cellW = (scrW - 8) / cols;
-        int gridTop = scrY + 70;
-        int rowGap = 48;
+        int iconSize = iconSize();
+        int cellW = (scrW - 6) / cols;
+        int gridTop = gridTop();
+        int rowGap = rowGap();
         for (int r = 0; r < rows; r++) {
             for (int c = 0; c < cols; c++) {
                 int idx = r * cols + c;
                 if (idx >= APP_NAMES.length || !isAppVisible(idx)) continue;
-                int ix = scrX + 4 + c * cellW + (cellW - iconSize) / 2;
+                int ix = scrX + 3 + c * cellW + (cellW - iconSize) / 2;
                 int iy = gridTop + r * rowGap;
                 if (mx >= ix && mx <= ix + iconSize && my >= iy && my <= iy + iconSize) return idx;
             }
@@ -253,7 +260,7 @@ public class PhoneScreen extends Screen {
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (super.mouseClicked(mouseX, mouseY, button)) return true;
         if (button == 0) {
-            int navY = scrY + scrH - 18;
+            int navY = navY();
             if (mouseY >= navY && mouseY <= scrY + scrH && mouseX <= scrX + scrW / 3) {
                 ClientSoundHelper.playWheelSelect();
                 onClose();

@@ -13,22 +13,27 @@ import net.minecraft.network.chat.Component;
 public abstract class PhoneBaseScreen extends Screen {
     protected int bw, bh, bx, by;
     protected CompoundTag data;
+    private boolean requestedData = false;
 
     protected PhoneBaseScreen(String title) { super(Component.literal(title)); }
 
     @Override
     protected void init() {
-        bw = Math.min(240, width - 12);
-        bh = Math.min(400, height - 10);
+        bw = Math.min(230, width - 12);
+        bh = Math.min(390, height - 8);
         bx = (width - bw) / 2;
         by = (height - bh) / 2;
 
         if (minecraft != null && minecraft.player != null) {
-            ModNetwork.CHANNEL.sendToServer(new RequestWheelDataPacket(minecraft.player.getUUID()));
-            data = ClientDocCache.get(minecraft.player.getUUID());
+            if (!requestedData) {
+                requestedData = true;
+                ModNetwork.CHANNEL.sendToServer(new RequestWheelDataPacket(minecraft.player.getUUID()));
+            }
+            CompoundTag cached = ClientDocCache.get(minecraft.player.getUUID());
+            if (cached != null) data = cached;
         }
         buildWidgets();
-        addRenderableWidget(new PhoneButton(bx + bw / 2 - 50, by + bh - 24, 100, 18,
+        addRenderableWidget(new PhoneButton(bx + bw / 2 - 50, by + bh - 22, 100, 18,
                 Component.literal("Назад"), b -> {
             ClientSoundHelper.playWheelSelect();
             Minecraft.getInstance().setScreen(new PhoneScreen());
@@ -37,7 +42,12 @@ public abstract class PhoneBaseScreen extends Screen {
 
     protected abstract void buildWidgets();
 
-    public void onPhoneData(CompoundTag d) { this.data = d; }
+    public void onPhoneData(CompoundTag d) {
+        this.data = d;
+        if (minecraft != null) {
+            rebuildWidgets();
+        }
+    }
 
     protected void drawFrame(GuiGraphics g, String title) {
         renderBackground(g);

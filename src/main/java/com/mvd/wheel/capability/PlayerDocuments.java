@@ -18,6 +18,7 @@ public class PlayerDocuments {
     private int cardBalance = 0;
     private ListTag cardHistory = new ListTag();
     private ListTag photos = new ListTag();
+    private boolean govCardBound = false;
 
     public CompoundTag getPassport() { return passport; }
     public void setPassport(CompoundTag tag) { this.passport = tag == null ? new CompoundTag() : tag; }
@@ -50,6 +51,8 @@ public class PlayerDocuments {
     public void setCardHistory(ListTag l) { this.cardHistory = l == null ? new ListTag() : l; }
     public ListTag getPhotos() { return photos; }
     public void setPhotos(ListTag l) { this.photos = l == null ? new ListTag() : l; }
+    public boolean isGovCardBound() { return govCardBound; }
+    public void setGovCardBound(boolean b) { this.govCardBound = b; }
 
     public void addCardHistory(String desc, int amount, boolean incoming) {
         CompoundTag t = new CompoundTag();
@@ -76,6 +79,7 @@ public class PlayerDocuments {
         tag.putInt("CardBalance", cardBalance);
         tag.put("CardHistory", cardHistory);
         tag.put("Photos", photos);
+        tag.putBoolean("GovCardBound", govCardBound);
         return tag;
     }
 
@@ -95,5 +99,6 @@ public class PlayerDocuments {
         cardBalance = tag.getInt("CardBalance");
         cardHistory = tag.getList("CardHistory", 10);
         photos = tag.getList("Photos", 10);
+        govCardBound = tag.getBoolean("GovCardBound");
     }
 }

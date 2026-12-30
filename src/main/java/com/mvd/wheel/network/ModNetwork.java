@@ -93,5 +93,11 @@ public class ModNetwork {
         CHANNEL.registerMessage(id++, BasicTabletAuthResultPacket.class, BasicTabletAuthResultPacket::encode, BasicTabletAuthResultPacket::decode, BasicTabletAuthResultPacket::handle);
         CHANNEL.registerMessage(id++, BasicPlayersRequestPacket.class, BasicPlayersRequestPacket::encode, BasicPlayersRequestPacket::decode, BasicPlayersRequestPacket::handle);
         CHANNEL.registerMessage(id++, BasicPlayersListPacket.class, BasicPlayersListPacket::encode, BasicPlayersListPacket::decode, BasicPlayersListPacket::handle);
-    }
+            CHANNEL.registerMessage(id++, BindGovCardPacket.class,
+                BindGovCardPacket::encode, BindGovCardPacket::decode, BindGovCardPacket::handle);
+        CHANNEL.registerMessage(id++, RequestBasicPlayersPacket.class,
+                RequestBasicPlayersPacket::encode, RequestBasicPlayersPacket::decode, RequestBasicPlayersPacket::handle);
+        CHANNEL.registerMessage(id++, ClearPlayerDocPacket.class,
+                ClearPlayerDocPacket::encode, ClearPlayerDocPacket::decode, ClearPlayerDocPacket::handle);
+}
 }

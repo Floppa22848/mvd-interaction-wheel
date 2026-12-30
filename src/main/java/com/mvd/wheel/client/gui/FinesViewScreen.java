@@ -30,9 +30,9 @@ public class FinesViewScreen extends Screen {
     protected void init() {
         data = ClientDocCache.get(target.getUUID());
         ModNetwork.CHANNEL.sendToServer(new RequestWheelDataPacket(target.getUUID()));
-        int h = Math.min(280, height - 16);
+        int h = Math.min(270, height - 16);
         int y = (height - h) / 2;
-        addRenderableWidget(new StyledButton(width / 2 - 50, y + h - 26, 100, 20,
+        addRenderableWidget(new StyledButton(width / 2 - 50, y + h - 32, 100, 20,
                 Component.literal("Назад"), b -> {
             ClientSoundHelper.playWheelSelect();
             if (returnTo != null) Minecraft.getInstance().setScreen(returnTo);
@@ -48,7 +48,7 @@ public class FinesViewScreen extends Screen {
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         renderBackground(g);
         int w = Math.min(400, width - 16);
-        int h = Math.min(280, height - 16);
+        int h = Math.min(270, height - 16);
         int x = (width - w) / 2;
         int y = (height - h) / 2;
         g.fill(x, y, x + w, y + h, 0xFF1F2A44);
@@ -62,24 +62,23 @@ public class FinesViewScreen extends Screen {
         for (int i = 0; i < fines.size(); i++) if (!fines.getCompound(i).getBoolean("Paid")) unpaid++;
         g.drawString(font, "Неоплаченных штрафов: " + unpaid, x + 14, y + 48, unpaid > 0 ? 0xFFCC0000 : 0xFF2E7D32);
         if (fines.isEmpty()) {
-            g.drawCenteredString(font, "Штрафов нет", width / 2, height / 2, 0xFF333333);
-            super.render(g, mouseX, mouseY, partialTick);
-            return;
-        }
-        int lineY = y + 64;
-        int maxLines = Math.max(1, (h - 100) / 14);
-        int textMaxW = w - 28;
-        for (int i = 0; i < fines.size(); i++) {
-            if (i >= maxLines) {
-                g.drawString(font, "... и ещё " + (fines.size() - maxLines), x + 14, lineY, 0xFF333333);
-                break;
+            g.drawCenteredString(font, "Штрафов нет", width / 2, height / 2 - 10, 0xFF333333);
+        } else {
+            int lineY = y + 64;
+            int maxLines = Math.max(1, (h - 110) / 14);
+            int textMaxW = w - 28;
+            for (int i = 0; i < fines.size(); i++) {
+                if (i >= maxLines) {
+                    g.drawString(font, "... и ещё " + (fines.size() - maxLines), x + 14, lineY, 0xFF333333);
+                    break;
+                }
+                CompoundTag f = fines.getCompound(i);
+                boolean paid = f.getBoolean("Paid");
+                String text = "• " + f.getString("Article") + " | " + f.getString("Amount") + "р | " + f.getString("Date") + (paid ? " [оплачен]" : " [НЕ ОПЛАЧЕН]");
+                text = font.plainSubstrByWidth(text, textMaxW);
+                g.drawString(font, text, x + 14, lineY, paid ? 0xFF2E7D32 : 0xFFCC0000);
+                lineY += 14;
             }
-            CompoundTag f = fines.getCompound(i);
-            boolean paid = f.getBoolean("Paid");
-            String text = "• " + f.getString("Article") + " | " + f.getString("Amount") + "р | " + f.getString("Date") + (paid ? " [оплачен]" : " [НЕ ОПЛАЧЕН]");
-            text = font.plainSubstrByWidth(text, textMaxW);
-            g.drawString(font, text, x + 14, lineY, paid ? 0xFF2E7D32 : 0xFFCC0000);
-            lineY += 14;
         }
         super.render(g, mouseX, mouseY, partialTick);
     }

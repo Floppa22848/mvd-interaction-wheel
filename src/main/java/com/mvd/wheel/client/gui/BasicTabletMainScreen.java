@@ -1,8 +1,9 @@
 package com.mvd.wheel.client.gui;
 
+import com.mvd.wheel.client.ClientAccessHandler;
 import com.mvd.wheel.client.ClientSoundHelper;
-import com.mvd.wheel.network.AnnulSelfDocPacket;
 import com.mvd.wheel.network.ModNetwork;
+import com.mvd.wheel.network.RequestBasicPlayersPacket;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.PlayerFaceRenderer;
@@ -18,6 +19,7 @@ public class BasicTabletMainScreen extends Screen {
     public BasicTabletMainScreen(String rank) {
         super(Component.literal("Базовый КПК"));
         this.rank = rank == null ? "1" : rank;
+        ClientAccessHandler.currentBasicRank = this.rank;
     }
 
     @Override
@@ -27,37 +29,30 @@ public class BasicTabletMainScreen extends Screen {
         panelX = (width - panelW) / 2;
         panelY = 8;
 
-        int btnW = Math.min(240, panelW - 40);
+        int btnW = Math.min(260, panelW - 40);
         int btnX = panelX + (panelW - btnW) / 2;
-        int startY = panelY + 90;
+        int startY = panelY + 86;
         int step = 28;
 
         addRenderableWidget(new StyledButton(btnX, startY, btnW, 22,
-                Component.literal("Штрафы"), b -> {
+                Component.literal("Список игроков"), b -> {
             ClientSoundHelper.playWheelSelect();
-            if (Minecraft.getInstance().player != null)
-                Minecraft.getInstance().setScreen(new FinesViewScreen(Minecraft.getInstance().player, this));
+            ModNetwork.CHANNEL.sendToServer(new RequestBasicPlayersPacket());
         }));
 
         addRenderableWidget(new StyledButton(btnX, startY + step, btnW, 22,
-                Component.literal("Розыск"), b -> {
+                Component.literal("Розыск (управление)"), b -> {
             ClientSoundHelper.playWheelSelect();
-            Minecraft.getInstance().setScreen(new BasicWantedViewScreen(rank));
+            Minecraft.getInstance().setScreen(new BasicWantedManageScreen(rank));
         }));
 
         addRenderableWidget(new StyledButton(btnX, startY + step * 2, btnW, 22,
-                Component.literal("Аннулировать права"), b -> {
-            ModNetwork.CHANNEL.sendToServer(new AnnulSelfDocPacket(1));
-            ClientSoundHelper.playStamp();
+                Component.literal("Штрафы (выбрать игрока)"), b -> {
+            ClientSoundHelper.playWheelSelect();
+            ModNetwork.CHANNEL.sendToServer(new RequestBasicPlayersPacket());
         }));
 
-        addRenderableWidget(new StyledButton(btnX, startY + step * 3, btnW, 22,
-                Component.literal("Аннулировать лицензию на оружие"), b -> {
-            ModNetwork.CHANNEL.sendToServer(new AnnulSelfDocPacket(2));
-            ClientSoundHelper.playStamp();
-        }));
-
-        addRenderableWidget(new StyledButton(panelX + panelW / 2 - 60, panelY + panelH - 32, 120, 22,
+        addRenderableWidget(new StyledButton(panelX + panelW / 2 - 60, panelY + panelH - 30, 120, 20,
                 Component.literal("Закрыть"), b -> onClose()));
     }
 
@@ -67,20 +62,18 @@ public class BasicTabletMainScreen extends Screen {
         UiStyle.drawPanel(g, panelX, panelY, panelW, panelH);
         g.drawCenteredString(font, "Базовый КПК", width / 2, panelY + 8, UiStyle.CYAN);
 
-        PlayerFaceRenderer.draw(g, getSkin(), panelX + 16, panelY + 36, 28);
+        PlayerFaceRenderer.draw(g, getSkin(), panelX + 16, panelY + 34, 26);
         String name = Minecraft.getInstance().player != null ? Minecraft.getInstance().player.getName().getString() : "—";
-        g.drawString(font, "Владелец: " + name, panelX + 52, panelY + 38, UiStyle.TEXT_WHITE);
+        g.drawString(font, "Владелец: " + name, panelX + 50, panelY + 36, UiStyle.TEXT_WHITE);
         String rankText = (rank == null || rank.isEmpty() || rank.equals("1")) ? "Без звания" : rank;
-        g.drawString(font, "Звание: " + rankText, panelX + 52, panelY + 52, UiStyle.TEXT_YELLOW);
+        g.drawString(font, "Звание: " + rankText, panelX + 50, panelY + 50, UiStyle.TEXT_YELLOW);
 
         super.render(g, mouseX, mouseY, partialTick);
     }
 
     private ResourceLocation getSkin() {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player != null) {
-            return mc.player.getSkinTextureLocation();
-        }
+        if (mc.player != null) return mc.player.getSkinTextureLocation();
         return DefaultPlayerSkin.getDefaultSkin();
     }
 

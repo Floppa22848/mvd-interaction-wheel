@@ -46,7 +46,6 @@ public class SendMessagePacket {
                     return;
                 }
                 wd.addMessage(fromNum, sender.getName().getString(), p.toNumber, p.text);
-                sender.sendSystemMessage(Component.literal("§aОтправлено на " + p.toNumber));
                 ServerPlayer target = sender.server.getPlayerList().getPlayer(toUuid);
                 if (target != null) {
                     target.sendSystemMessage(Component.literal("§aНовое сообщение от " + sender.getName().getString() + " (" + fromNum + "): " + p.text));

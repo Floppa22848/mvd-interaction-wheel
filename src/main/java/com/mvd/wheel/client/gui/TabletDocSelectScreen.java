@@ -6,7 +6,6 @@ import com.mvd.wheel.network.ClearPlayerDocPacket;
 import com.mvd.wheel.network.ModNetwork;
 import com.mvd.wheel.network.RequestWheelDataPacket;
 import com.mvd.wheel.network.WantedActionPacket;
-import com.mvd.wheel.utils.DocValidator;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
@@ -75,7 +74,7 @@ public class TabletDocSelectScreen extends Screen {
         addRenderableWidget(new StyledButton(leftX, startY + step * 2, bw, bh,
                 Component.literal("Штрафы"), b -> {
             ClientSoundHelper.playPageTurn();
-            Minecraft.getInstance().setScreen(new TabletFinesScreen(uuids, names, targetUuid, targetName));
+            Minecraft.getInstance().setScreen(new TabletFinesScreen(uuids, names, targetUuid, targetName, this));
         }));
 
         boolean wanted = playerData != null && playerData.getBoolean("Wanted");
@@ -87,7 +86,7 @@ public class TabletDocSelectScreen extends Screen {
                 ModNetwork.CHANNEL.sendToServer(new RequestWheelDataPacket(targetUuid));
             } else {
                 ClientSoundHelper.playPageTurn();
-                Minecraft.getInstance().setScreen(new WantedReasonScreen(uuids, names, targetUuid, targetName));
+                Minecraft.getInstance().setScreen(new WantedReasonScreen(uuids, names, targetUuid, targetName, this));
             }
         }));
 
@@ -116,7 +115,7 @@ public class TabletDocSelectScreen extends Screen {
         addRenderableWidget(new StyledButton(cx - 60, panelY + panelH - 26, 120, 20,
                 Component.literal("Назад"), b -> {
             ClientSoundHelper.playWheelSelect();
-            Minecraft.getInstance().setScreen(new BasicPlayersScreen(uuids, names));
+            Minecraft.getInstance().setScreen(new TabletPlayersScreen(uuids, names));
         }));
     }
 

@@ -130,7 +130,7 @@ public class BasicPlayersScreen extends Screen {
             StyledButton b = new StyledButton(btnX, listStartY + i * 22, btnW, 20,
                     Component.literal(n), btn -> {
                 ClientSoundHelper.playPageTurn();
-                Minecraft.getInstance().setScreen(new TabletDocSelectScreen(allUuids, allNames, u, n));
+                Minecraft.getInstance().setScreen(new BasicPlayerScreen(allUuids, allNames, u, n, rank));
             });
             playerButtons.add(b);
             addRenderableWidget(b);

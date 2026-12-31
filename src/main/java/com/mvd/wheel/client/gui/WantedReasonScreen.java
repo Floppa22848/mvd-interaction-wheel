@@ -17,16 +17,24 @@ public class WantedReasonScreen extends Screen {
     private final List<String> names;
     private final UUID targetUuid;
     private final String targetName;
+    private final Screen returnTo;
     private EditBox reasonField;
     private String error = "";
     private int panelX, panelY, panelW, panelH;
 
-    public WantedReasonScreen(List<UUID> uuids, List<String> names, UUID targetUuid, String targetName) {
+    public WantedReasonScreen(List<UUID> uuids, List<String> names, UUID targetUuid, String targetName, Screen returnTo) {
         super(Component.literal("Причина розыска"));
         this.uuids = uuids;
         this.names = names;
         this.targetUuid = targetUuid;
         this.targetName = targetName;
+        this.returnTo = returnTo;
+    }
+
+    private void goBack() {
+        ClientSoundHelper.playWheelSelect();
+        if (returnTo != null) Minecraft.getInstance().setScreen(returnTo);
+        else Minecraft.getInstance().setScreen(new TabletDocSelectScreen(uuids, names, targetUuid, targetName));
     }
 
     @Override
@@ -44,10 +52,7 @@ public class WantedReasonScreen extends Screen {
         addRenderableWidget(new StyledButton(width / 2 - 100, panelY + 96, 95, 20,
                 Component.literal("В розыск"), b -> submit()));
         addRenderableWidget(new StyledButton(width / 2 + 5, panelY + 96, 95, 20,
-                Component.literal("Отмена"), b -> {
-            ClientSoundHelper.playWheelSelect();
-            Minecraft.getInstance().setScreen(new TabletDocSelectScreen(uuids, names, targetUuid, targetName));
-        }));
+                Component.literal("Отмена"), b -> goBack()));
     }
 
     private void submit() {
@@ -59,7 +64,7 @@ public class WantedReasonScreen extends Screen {
         }
         ModNetwork.CHANNEL.sendToServer(new WantedActionPacket(targetUuid, targetName, reason, 0));
         ClientSoundHelper.playStamp();
-        Minecraft.getInstance().setScreen(new TabletDocSelectScreen(uuids, names, targetUuid, targetName));
+        goBack();
     }
 
     @Override

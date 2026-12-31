@@ -30,6 +30,9 @@ public class ModItems {
     public static final RegistryObject<Item> ATM = ITEMS.register("atm",
             () -> new BlockItem(ModBlocks.ATM.get(), new Item.Properties()));
 
+    public static final RegistryObject<Item> PRINTED_FINE = ITEMS.register("printed_fine",
+            () -> new Item(new Item.Properties().stacksTo(16)));
+
     public static final RegistryObject<Item> COIN_1 = ITEMS.register("coin_1", () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> COIN_5 = ITEMS.register("coin_5", () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> COIN_10 = ITEMS.register("coin_10", () -> new Item(new Item.Properties()));

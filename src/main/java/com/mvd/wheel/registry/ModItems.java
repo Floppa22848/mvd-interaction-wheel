@@ -52,6 +52,7 @@ public class ModItems {
             event.accept(BASIC_TABLET.get());
             event.accept(PHONE.get());
             event.accept(ATM.get());
+            event.accept(PRINTED_FINE.get());
             event.accept(COIN_1.get());
             event.accept(COIN_5.get());
             event.accept(COIN_10.get());

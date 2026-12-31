@@ -99,7 +99,7 @@ public class AtmScreen extends Screen {
             int bal = data.getInt("CardBalance");
             String sim = data.getString("PhoneNumber");
             g.drawString(font, "Карта: " + (card.isEmpty() ? "не создана" : card), panelX + 14, y, UiStyle.TEXT_WHITE);
-            g.drawString(font, "Баланс: " + bal + " ₽", panelX + 14, y + 14, UiStyle.LIME);
+            g.drawString(font, "Баланс: " + bal + " ₽", panelX + 14, y + 14, UiStyle.TEXT_GREEN);
             g.drawString(font, "SIM: " + (sim.isEmpty() ? "нет" : sim), panelX + 14, y + 28,
                     sim.isEmpty() ? UiStyle.TEXT_GRAY : UiStyle.TEXT_GREEN);
         }

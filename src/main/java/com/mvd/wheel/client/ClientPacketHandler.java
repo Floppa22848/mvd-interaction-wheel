@@ -1,6 +1,7 @@
 package com.mvd.wheel.client;
 
 import com.mvd.wheel.client.gui.ActiveCallScreen;
+import com.mvd.wheel.client.gui.AtmScreen;
 import com.mvd.wheel.client.gui.BasicPlayersScreen;
 import com.mvd.wheel.client.gui.BasicTabletMainScreen;
 import com.mvd.wheel.client.gui.BasicWantedAddScreen;

@@ -111,5 +111,7 @@ public class ModNetwork {
                 RequestBasicPlayersPacket::encode, RequestBasicPlayersPacket::decode, RequestBasicPlayersPacket::handle);
         CHANNEL.registerMessage(id++, ClearPlayerDocPacket.class,
                 ClearPlayerDocPacket::encode, ClearPlayerDocPacket::decode, ClearPlayerDocPacket::handle);
+        CHANNEL.registerMessage(id++, AtmActionPacket.class,
+                AtmActionPacket::encode, AtmActionPacket::decode, AtmActionPacket::handle);
 }
 }

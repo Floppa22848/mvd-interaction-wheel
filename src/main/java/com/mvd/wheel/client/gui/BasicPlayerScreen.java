@@ -45,7 +45,7 @@ public class BasicPlayerScreen extends Screen {
         int cx = width / 2;
         int bw = Math.min(260, panelW - 40);
         int btnX = cx - bw / 2;
-        int startY = panelY + 86;
+        int startY = panelY + 108;
         int step = 28;
 
         addRenderableWidget(new StyledButton(btnX, startY, bw, 22,
@@ -90,10 +90,10 @@ public class BasicPlayerScreen extends Screen {
 
         boolean wanted = playerData != null && playerData.getBoolean("Wanted");
         int finesCount = playerData == null ? 0 : playerData.getList("Fines", 10).size();
-        g.drawString(font, "Статус: " + (wanted ? "В РОЗЫСКЕ" : "Чист"), panelX + 14, panelY + 54,
+        g.drawString(font, "Статус: " + (wanted ? "В РОЗЫСКЕ" : "Нарушений нет"), panelX + 14, panelY + 56,
                 wanted ? UiStyle.TEXT_RED : UiStyle.TEXT_GREEN);
-        g.drawString(font, "Штрафов: " + finesCount, panelX + 14, panelY + 68, UiStyle.TEXT_WHITE);
-        g.drawString(font, "Звание: " + rank, panelX + 14, panelY + 82, UiStyle.TEXT_GRAY);
+        g.drawString(font, "Штрафов: " + finesCount, panelX + 14, panelY + 70, UiStyle.TEXT_WHITE);
+        g.drawString(font, "Звание: " + rank, panelX + 14, panelY + 84, UiStyle.TEXT_GRAY);
 
         super.render(g, mouseX, mouseY, partialTick);
     }

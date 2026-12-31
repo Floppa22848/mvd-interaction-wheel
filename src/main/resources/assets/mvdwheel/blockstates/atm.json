@@ -1,0 +1,5 @@
+{
+  "variants": {
+    "": { "model": "mvdwheel:block/atm" }
+  }
+}

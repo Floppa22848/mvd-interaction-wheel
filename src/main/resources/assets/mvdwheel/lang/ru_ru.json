@@ -26,5 +26,16 @@
   "mvdwheel.tablet.enter": "Войти",
   "mvdwheel.tablet.players": "Игроки",
   "mvdwheel.tablet.save": "Сохранить",
-  "mvdwheel.tablet.accessdenied": "Доступ запрещён"
+  "mvdwheel.tablet.accessdenied": "Доступ запрещён",
+  "block.mvdwheel.atm": "Банкомат",
+  "item.mvdwheel.coin_1": "Монета 1 ₽",
+  "item.mvdwheel.coin_5": "Монета 5 ₽",
+  "item.mvdwheel.coin_10": "Монета 10 ₽",
+  "item.mvdwheel.note_50": "Купюра 50 ₽",
+  "item.mvdwheel.note_100": "Купюра 100 ₽",
+  "item.mvdwheel.note_200": "Купюра 200 ₽",
+  "item.mvdwheel.note_500": "Купюра 500 ₽",
+  "item.mvdwheel.note_1000": "Купюра 1000 ₽",
+  "item.mvdwheel.note_2000": "Купюра 2000 ₽",
+  "item.mvdwheel.note_5000": "Купюра 5000 ₽",
 }

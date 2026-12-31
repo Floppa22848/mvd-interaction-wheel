@@ -24,6 +24,41 @@ public class PhoneCommands {
     public static void onRegister(RegisterCommandsEvent event) {
         event.getDispatcher().register(
                 Commands.literal("mvd")
+                                                .then(Commands.literal("resetsim")
+                                .then(Commands.argument("player", StringArgumentType.word())
+                                        .executes(ctx -> {
+                                            var server = ctx.getSource().getServer();
+                                            String name = StringArgumentType.getString(ctx, "player");
+                                            ServerPlayer sp = server.getPlayerList().getPlayerByName(name);
+                                            if (sp == null) { ctx.getSource().sendFailure(Component.literal("Игрок не в сети")); return 0; }
+                                            sp.getCapability(ModCapabilities.PLAYER_DOCS).ifPresent(d -> {
+                                                d.setPhoneNumber("");
+                                                ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> sp),
+                                                        new WheelDataPacket(sp.getUUID(), d.serializeNBT()));
+                                            });
+                                            MvdWorldData wd = MvdWorldData.get(server);
+                                            wd.removePhone(sp.getUUID());
+                                            ctx.getSource().sendSuccess(() -> Component.literal("§aSIM сброшена у " + name), false);
+                                            return 1;
+                                        })))
+                        .then(Commands.literal("resetcard")
+                                .then(Commands.argument("player", StringArgumentType.word())
+                                        .executes(ctx -> {
+                                            var server = ctx.getSource().getServer();
+                                            String name = StringArgumentType.getString(ctx, "player");
+                                            ServerPlayer sp = server.getPlayerList().getPlayerByName(name);
+                                            if (sp == null) { ctx.getSource().sendFailure(Component.literal("Игрок не в сети")); return 0; }
+                                            sp.getCapability(ModCapabilities.PLAYER_DOCS).ifPresent(d -> {
+                                                d.setCardNumber("");
+                                                d.setCardBalance(0);
+                                                d.setCardHistory(new net.minecraft.nbt.ListTag());
+                                                d.setGovCardBound(false);
+                                                ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> sp),
+                                                        new WheelDataPacket(sp.getUUID(), d.serializeNBT()));
+                                            });
+                                            ctx.getSource().sendSuccess(() -> Component.literal("§aКарта сброшена у " + name), false);
+                                            return 1;
+                                        })))
                         .then(Commands.literal("sim")
                                 .then(Commands.argument("number", StringArgumentType.word())
                                         .executes(ctx -> {

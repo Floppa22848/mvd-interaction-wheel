@@ -7,6 +7,7 @@ import com.mvd.wheel.network.ModNetwork;
 import com.mvd.wheel.network.RequestWheelDataPacket;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -15,6 +16,7 @@ public class AtmScreen extends Screen {
     private int panelX, panelY, panelW, panelH;
     private CompoundTag data;
     private boolean requested = false;
+    private EditBox amountField;
 
     public AtmScreen() {
         super(Component.literal("Банкомат"));
@@ -34,55 +36,52 @@ public class AtmScreen extends Screen {
         }
 
         int cx = width / 2;
-        int bw = Math.min(240, panelW - 40);
+        int bw = Math.min(220, panelW - 40);
         int bx = cx - bw / 2;
-        int y = panelY + 78;
-        int step = 26;
 
-        addRenderableWidget(new StyledButton(bx, y, bw, 22,
-                Component.literal("Внести наличные"), b -> {
+        int y = panelY + 74;
+        int step = 24;
+
+        amountField = new EditBox(font, panelX + 16, y - 26, panelW - 32, 14, Component.literal("Сумма"));
+        amountField.setMaxLength(7);
+        amountField.setBordered(false);
+        addRenderableWidget(amountField);
+
+        addRenderableWidget(new StyledButton(bx, y, bw, 20,
+                Component.literal("Внести всё"), b -> {
             ModNetwork.CHANNEL.sendToServer(new AtmActionPacket(0, 0));
             ClientSoundHelper.playStamp();
         }));
 
-        addRenderableWidget(new StyledButton(bx, y + step, bw, 22,
-                Component.literal("Снять 50 ₽"), b -> {
-            ModNetwork.CHANNEL.sendToServer(new AtmActionPacket(1, 50));
-            ClientSoundHelper.playWheelSelect();
-        }));
-        addRenderableWidget(new StyledButton(bx, y + step * 2, bw, 22,
-                Component.literal("Снять 100 ₽"), b -> {
-            ModNetwork.CHANNEL.sendToServer(new AtmActionPacket(1, 100));
-            ClientSoundHelper.playWheelSelect();
-        }));
-        addRenderableWidget(new StyledButton(bx, y + step * 3, bw, 22,
-                Component.literal("Снять 500 ₽"), b -> {
-            ModNetwork.CHANNEL.sendToServer(new AtmActionPacket(1, 500));
-            ClientSoundHelper.playWheelSelect();
-        }));
-        addRenderableWidget(new StyledButton(bx, y + step * 4, bw, 22,
-                Component.literal("Снять 1000 ₽"), b -> {
-            ModNetwork.CHANNEL.sendToServer(new AtmActionPacket(1, 1000));
-            ClientSoundHelper.playWheelSelect();
-        }));
-        addRenderableWidget(new StyledButton(bx, y + step * 5, bw, 22,
-                Component.literal("Снять 5000 ₽"), b -> {
-            ModNetwork.CHANNEL.sendToServer(new AtmActionPacket(1, 5000));
+        addRenderableWidget(new StyledButton(bx, y + step, bw, 20,
+                Component.literal("Обналичить всё"), b -> {
+            ModNetwork.CHANNEL.sendToServer(new AtmActionPacket(3, 0));
             ClientSoundHelper.playWheelSelect();
         }));
 
-        addRenderableWidget(new StyledButton(bx, y + step * 6, bw, 22,
-                Component.literal("Получить SIM-карту"), b -> {
+        addRenderableWidget(new StyledButton(bx, y + step * 2 + 4, bw / 2 - 2, 20,
+                Component.literal("Снять"), b -> {
+            int amt = 0;
+            try { amt = Integer.parseInt(amountField.getValue().trim()); } catch (Exception ignored) {}
+            if (amt <= 0) { ClientSoundHelper.playError(); return; }
+            ModNetwork.CHANNEL.sendToServer(new AtmActionPacket(1, amt));
+            ClientSoundHelper.playWheelSelect();
+            amountField.setValue("");
+        }));
+
+        addRenderableWidget(new StyledButton(bx + bw / 2 + 2, y + step * 2 + 4, bw / 2 - 2, 20,
+                Component.literal("Получить SIM"), b -> {
             ModNetwork.CHANNEL.sendToServer(new AtmActionPacket(2, 0));
             ClientSoundHelper.playTabletBeep();
         }));
 
-        addRenderableWidget(new StyledButton(cx - 60, panelY + panelH - 28, 120, 20,
+        addRenderableWidget(new StyledButton(cx - 60, panelY + panelH - 26, 120, 20,
                 Component.literal("Закрыть"), b -> onClose()));
     }
 
     public void onData(CompoundTag d) {
         this.data = d;
+        rebuildWidgets();
     }
 
     @Override
@@ -98,11 +97,14 @@ public class AtmScreen extends Screen {
             String card = data.getString("CardNumber");
             int bal = data.getInt("CardBalance");
             String sim = data.getString("PhoneNumber");
-            g.drawString(font, "Карта: " + (card.isEmpty() ? "не создана" : card), panelX + 14, y, UiStyle.TEXT_WHITE);
+            g.drawString(font, font.plainSubstrByWidth("Карта: " + (card.isEmpty() ? "не создана" : card), panelW - 28), panelX + 14, y, UiStyle.TEXT_WHITE);
             g.drawString(font, "Баланс: " + bal + " ₽", panelX + 14, y + 14, UiStyle.TEXT_GREEN);
             g.drawString(font, "SIM: " + (sim.isEmpty() ? "нет" : sim), panelX + 14, y + 28,
                     sim.isEmpty() ? UiStyle.TEXT_GRAY : UiStyle.TEXT_GREEN);
         }
+        int fieldY = panelY + 74 - 26;
+        g.drawString(font, "Сумма для снятия:", panelX + 16, fieldY - 10, UiStyle.TEXT_GRAY);
+        UiStyle.drawField(g, panelX + 14, fieldY, panelW - 28, 18, amountField != null && amountField.isFocused());
         super.render(g, mouseX, mouseY, partialTick);
     }
 

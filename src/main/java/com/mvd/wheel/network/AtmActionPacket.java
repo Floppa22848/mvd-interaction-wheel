@@ -15,7 +15,7 @@ import java.util.Random;
 import java.util.function.Supplier;
 
 public class AtmActionPacket {
-    private final int action; // 0 deposit, 1 withdraw, 2 sim
+    private final int action; // 0 deposit-all, 1 withdraw amount, 2 sim, 3 withdraw-all
     private final int amount;
 
     public AtmActionPacket(int action, int amount) {
@@ -30,6 +30,20 @@ public class AtmActionPacket {
 
     public static AtmActionPacket decode(FriendlyByteBuf buf) {
         return new AtmActionPacket(buf.readInt(), buf.readInt());
+    }
+
+    private static void giveMoney(ServerPlayer player, int amount) {
+        int[] notes = {5000, 2000, 1000, 500, 200, 100, 50, 10, 5, 1};
+        int rem = amount;
+        for (int n : notes) {
+            while (rem >= n) {
+                ItemStack stack = MoneyHelper.getMoneyStack(n);
+                if (!stack.isEmpty()) {
+                    if (!player.getInventory().add(stack)) player.drop(stack, false);
+                    rem -= n;
+                } else break;
+            }
+        }
     }
 
     public static void handle(AtmActionPacket p, Supplier<NetworkEvent.Context> ctx) {
@@ -65,9 +79,8 @@ public class AtmActionPacket {
                         sender.sendSystemMessage(Component.literal("§cСначала создайте карту"));
                         return;
                     }
-                    ItemStack stack = MoneyHelper.getMoneyStack(p.amount);
-                    if (stack.isEmpty()) {
-                        sender.sendSystemMessage(Component.literal("§cНет такой купюры"));
+                    if (p.amount <= 0) {
+                        sender.sendSystemMessage(Component.literal("§cСумма должна быть больше 0"));
                         return;
                     }
                     if (docs.getCardBalance() < p.amount) {
@@ -76,9 +89,7 @@ public class AtmActionPacket {
                     }
                     docs.setCardBalance(docs.getCardBalance() - p.amount);
                     docs.addCardHistory("Снятие " + p.amount + "р", p.amount, false);
-                    if (!sender.getInventory().add(stack)) {
-                        sender.drop(stack, false);
-                    }
+                    giveMoney(sender, p.amount);
                     sender.sendSystemMessage(Component.literal("§aСнято: " + p.amount + "р. Баланс: " + docs.getCardBalance() + "р"));
                 } else if (p.action == 2) {
                     if (!docs.getPhoneNumber().isEmpty()) {
@@ -99,6 +110,20 @@ public class AtmActionPacket {
                     wd.registerPhone(sender.getUUID(), num);
                     docs.setPhoneNumber(num);
                     sender.sendSystemMessage(Component.literal("§aSIM-карта получена. Ваш номер: " + num));
+                } else if (p.action == 3) {
+                    if (docs.getCardNumber().isEmpty()) {
+                        sender.sendSystemMessage(Component.literal("§cСначала создайте карту"));
+                        return;
+                    }
+                    int bal = docs.getCardBalance();
+                    if (bal <= 0) {
+                        sender.sendSystemMessage(Component.literal("§eНа карте нет средств"));
+                        return;
+                    }
+                    docs.setCardBalance(0);
+                    docs.addCardHistory("Обналичивание", bal, false);
+                    giveMoney(sender, bal);
+                    sender.sendSystemMessage(Component.literal("§aОбналичено: " + bal + "р"));
                 }
 
                 ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> sender),

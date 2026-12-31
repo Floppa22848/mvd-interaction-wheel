@@ -269,4 +269,15 @@ public class MvdWorldData extends SavedData {
         }
         return null;
     }
+
+    public void removePhone(UUID id) {
+        if (id == null) return;
+        for (int i = phoneRegistry.size() - 1; i >= 0; i--) {
+            CompoundTag t = phoneRegistry.getCompound(i);
+            if (t.hasUUID("UUID") && t.getUUID("UUID").equals(id)) {
+                phoneRegistry.remove(i);
+            }
+        }
+        setDirty();
+    }
 }
